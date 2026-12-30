@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../src/core/scheduler.js');
 
-const { planSegment, readyUntil, segmentAt } = globalThis.UD;
+const { planSegment, readyUntil, segmentAt, MAX_TEMPO } = globalThis.UD;
 const near = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 
@@ -26,9 +26,11 @@ test('sınır aşılırsa tempo durur, video bekler', () => {
   near(plan.hold, 4);
 });
 
-test('hızlı videoda kullanılabilir süre kısalır', () => {
-  const plan = planSegment({ start: 0, nextStart: 6.3, naturalDuration: 3.45, playbackRate: 2 });
-  near(plan.tempo, 1.15 * (3 / 3.05));
+test('tempo, cümle süreye sığsa bile konuşma hızı × video hızıdır', () => {
+  const roomy = { start: 0, nextStart: 60, naturalDuration: 3 };
+  near(planSegment({ ...roomy, playbackRate: 1.25 }).tempo, 1.25);
+  near(planSegment({ ...roomy, playbackRate: 1.25, speed: 1.1, maxTempo: 1.9 }).tempo, 1.375);
+  assert.equal(planSegment({ ...roomy, playbackRate: 0.5 }).tempo, 1);
 });
 
 test('son cümle hızlanmaz', () => {
@@ -53,21 +55,26 @@ test('readyUntil ilk hazır olmayan cümlenin başını verir', () => {
 });
 
 test('seçilen konuşma hızı alt sınırdır', () => {
-  const plan = planSegment({ start: 0, nextStart: 60, naturalDuration: 3, speed: 1.5 });
-  assert.equal(plan.tempo, 1.5);
-  near(plan.duration, 2);
+  const plan = planSegment({ start: 0, nextStart: 60, naturalDuration: 3, speed: 1.2 });
+  assert.equal(plan.tempo, 1.2);
+  near(plan.duration, 2.5);
 });
 
-test('1x videoda seçilen hızın en fazla 1,25 katına, toplamda 1,8e çıkar', () => {
-  const tight = { start: 0, nextStart: 1, naturalDuration: 20 };
+test('sığmayan cümle en fazla 1,25 kat hızlanır, kalanında video bekler', () => {
+  const tight = { start: 0, nextStart: 1, naturalDuration: 20, maxTempo: 1.9 };
   near(planSegment({ ...tight, speed: 1.2 }).tempo, 1.5);
-  assert.equal(planSegment({ ...tight, speed: 1.6 }).tempo, 1.8);
-  assert.equal(planSegment({ ...tight, playbackRate: 0.75 }).tempo, 1.25);
+  near(planSegment({ ...tight, playbackRate: 1.5 }).tempo, 1.875);
+  near(planSegment({ ...tight, playbackRate: 0.75 }).tempo, 1.25);
+  assert.ok(planSegment(tight).hold > 0);
 });
 
-test('hızlı videoda sınır 1,8dir', () => {
-  const plan = planSegment({ start: 0, nextStart: 2, naturalDuration: 20, playbackRate: 1.5 });
-  assert.equal(plan.tempo, 1.8);
+test('toplam tempo sınırı hiçbir hızda aşılmaz', () => {
+  for (const playbackRate of [1, 1.5, 2, 3]) {
+    for (const nextStart of [1, 60]) {
+      const plan = planSegment({ start: 0, nextStart, naturalDuration: 9, playbackRate, speed: 1.4 });
+      assert.ok(plan.tempo <= MAX_TEMPO);
+    }
+  }
 });
 
 test('segmentAt konumdaki veya sonraki cümleyi verir', () => {

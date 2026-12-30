@@ -2,7 +2,7 @@
 (() => {
   const UD = (globalThis.UD ??= {});
 
-  UD.SPEED = { min: 1, max: 1.8 };
+  UD.SPEED = { min: 1, max: 1.35 };
 
   UD.normalizeSettings = ({ gender, number, speed } = {}) => ({
     gender: gender === 'male' ? 'male' : 'female',

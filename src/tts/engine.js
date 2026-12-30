@@ -1,4 +1,5 @@
 // Supertonic 3 sarmalayıcısı. Yalnızca eklenti sayfalarında çalışır (ES modülü).
+// Sayfa önce src/core/audio.js dosyasını yüklemiş olmalıdır.
 import * as ort from '../../vendor/ort/ort.webgpu.min.mjs';
 import { loadTextToSpeech, loadVoiceStyle } from '../../vendor/supertonic/helper.js';
 
@@ -33,35 +34,38 @@ export async function createEngine(onProgress = () => {}) {
     return result;
   };
 
+  // Modelin tempo 1 iken vereceği toplam süre; uçlardaki sessizlik dahildir.
+  const totalDuration = async (text, style) => {
+    const { textIds, textMask } = tts.textProcessor.call([text], [LANG]);
+    const output = await tts.dpOrt.run({
+      text_ids: new ort.Tensor('int64', BigInt64Array.from(textIds[0], BigInt), [
+        1,
+        textIds[0].length,
+      ]),
+      style_dp: style.dp,
+      text_mask: new ort.Tensor('float32', Float32Array.from(textMask[0][0]), [
+        1,
+        1,
+        textMask[0][0].length,
+      ]),
+    });
+    return output.duration.data[0] / BASE_SPEED;
+  };
+
   return {
     backend,
     sampleRate: tts.sampleRate,
 
-    /** Sesi üretmeden, tempo 1 iken kaç saniye süreceğini verir. */
+    /** Sesi üretmeden, tempo 1 iken konuşmanın kaç saniye süreceğini verir. */
     predictDuration: (text, voice) =>
-      enqueue(async () => {
-        const style = await getStyle(voice);
-        const { textIds, textMask } = tts.textProcessor.call([text], [LANG]);
-        const output = await tts.dpOrt.run({
-          text_ids: new ort.Tensor('int64', BigInt64Array.from(textIds[0], BigInt), [
-            1,
-            textIds[0].length,
-          ]),
-          style_dp: style.dp,
-          text_mask: new ort.Tensor('float32', Float32Array.from(textMask[0][0]), [
-            1,
-            1,
-            textMask[0][0].length,
-          ]),
-        });
-        return output.duration.data[0] / BASE_SPEED;
-      }),
+      enqueue(async () => UD.speechDuration(await totalDuration(text, await getStyle(voice)))),
 
     /** @returns {Promise<Float32Array>} tek kanallı ses */
     synthesize: (text, voice, { tempo = 1, steps = 8 } = {}) =>
       enqueue(async () => {
         const style = await getStyle(voice);
-        const { wav, duration } = await tts.call(text, LANG, style, steps, BASE_SPEED * tempo);
+        const speed = BASE_SPEED * UD.modelSpeed(await totalDuration(text, style), tempo);
+        const { wav, duration } = await tts.call(text, LANG, style, steps, speed);
         return Float32Array.from(wav.slice(0, Math.floor(tts.sampleRate * duration[0])));
       }),
   };

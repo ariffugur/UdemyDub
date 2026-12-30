@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../src/core/audio.js');
 
-const { trimSilence, encodePcm16, decodePcm16 } = globalThis.UD;
+const { trimSilence, encodePcm16, decodePcm16, speechDuration, modelSpeed } = globalThis.UD;
 
 test('baştaki ve sondaki sessizliği kırpar, pay bırakır', () => {
   const samples = new Float32Array(1000);
@@ -31,4 +31,17 @@ test('PCM16 base64 gidiş dönüşü sesi korur', () => {
 test('PCM16 sınır dışı değerleri taşırmaz', () => {
   const decoded = decodePcm16(encodePcm16(Float32Array.of(2, -2)));
   assert.ok(decoded[0] > 0.99 && decoded[1] < -0.99);
+});
+
+test('model hızı sabit sessizliği hesaba katar', () => {
+  // 3 sn'nin 0,9'u sessizlik: 2,1 sn konuşma 1,5 tempoda 1,4 sn olmalı.
+  const speed = modelSpeed(3, 1.5);
+  assert.ok(Math.abs(3 / speed - (0.9 + 1.4)) < 1e-9);
+  assert.ok(speed < 1.5);
+  assert.equal(modelSpeed(3, 1), 1);
+  assert.ok(Math.abs(speechDuration(3) - 2.1) < 1e-9);
+});
+
+test('çok kısa cümle, heceleri yutulmasın diye sıkıştırılmaz', () => {
+  assert.equal(modelSpeed(1.2, 1.5), 1);
 });

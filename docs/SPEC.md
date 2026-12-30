@@ -103,12 +103,15 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 ### G5. Doğal ses
 - Motor: Supertonic 3, 44,1 kHz, dil `tr`, varsayılan 8 üretim adımı.
 - Cümleler bölünmeden, tek seferde üretilir.
-- Kullanıcı konuşma hızını **1,0x-1,8x** arasında seçer; varsayılan 1,0x.
-- `tempo = doğal süre / kullanılabilir süre`; alt sınırı seçilen hızdır.
-- Üst sınır, video 1x iken `en küçük(seçilen hız × 1,25; 1,8)`; video 1x'in üstündeyken 1,8'dir.
+- Kullanıcı konuşma hızını **1,0x-1,35x** arasında seçer; varsayılan 1,0x.
+- `tempo = konuşma hızı × video hızı`; cümle süreye sığsa bile uygulanır. Video 1x'in altındaysa ses yavaşlamaz.
+- Cümle sığmazsa tempoya en fazla **1,25 kat** eklenir.
+- Toplam tempo **1,35**'i geçmez. Model bunun üstünde kelime yutuyor (ölçüm: `docs/PLAN.md` karar günlüğü).
 - Üst sınır yetmezse video, cümle bitene kadar bekler. Ses daha fazla hızlandırılmaz.
+- Başlayan cümle sonuna kadar okunur. Sesi yalnızca duraklatma, sarma, ders değişimi ve dublajı kapatma durdurur.
+- Model, cümlenin başına ve sonuna hızdan bağımsız sessizlik koyar. Tempo modele doğrudan değil, `UD.modelSpeed` ile yalnızca konuşmaya düşecek biçimde verilir.
 - Tempo üretim sırasında verilir; hazır sesin hızı değiştirilmez.
-- Video hızı veya konuşma hızı değişince çalınmamış cümleler yeni tempoyla yeniden üretilir.
+- Video hızı veya konuşma hızı değişince çalan cümle eski temposuyla biter, çalınmamış cümleler yeni tempoyla yeniden üretilir.
 - Teknik terimler için okunuş düzeltmesi yapılabilir (ör. `API` > `ey pi ay`).
 
 ### G6. Ses seçimi
@@ -155,7 +158,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | `.vtt` isteğini CORS engelleyebilir | Önce izinsiz dene; olmazsa `udemycdn.com` iznini sor |
 | Diğer Chromium tarayıcılarında çeviri API'si olmayabilir | Özellik denetimi; Faz 2'de Bergamot |
 | Bergamot İngilizce > Türkçe modeli Brave'de çalışmayabilir | Faz 2 küçük bir denemeyle başlar |
-| 1,25 üstü tempoda ses doğallığı henüz dinlenmedi | Faz 1'de deneme sayfasında 1,8'e kadar dinle |
+| Hızlı videoda ses 1,35 tempoda kalır, video sık bekler | Kelime yutulmasına yeğlendi; etkin hız düşer |
 | Supertonic arşivlendi, güncelleme almıyor | Kod `vendor/` içinde, model sürümü sabit ve yerel |
 
 ## Lisanslar

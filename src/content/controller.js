@@ -11,6 +11,7 @@
   const DRIFT = 0.02; // Plan bundan fazla kayarsa yeniden kurulur.
   const JOIN_AFTER = 0.5; // Sarmada bundan fazlası geçtiyse cümleye ortasından girilir.
   const SETTLE = 0.15; // Video yeniden akınca saati bu kadar sürede oturur.
+  const SEEK_MIN = 0.5; // Oynatıcının kendi yaptığı küçük konum düzeltmeleri sarma sayılmaz (sn).
   const LATE_LIMIT = 100; // ms
 
   /**
@@ -28,6 +29,7 @@
     const abort = new AbortController();
 
     let stopped = false;
+    let playbackRate = video.playbackRate || 1; // Üretimin dayandığı video hızı.
     let revision = 0; // Ses veya hız değişince artar; eski üretimler elenir.
     let generating = false;
     let cursor = UD.segmentAt(segments, video.currentTime); // Sıradaki cümle.
@@ -36,6 +38,7 @@
     let pending = null; // Saati verilmiş, henüz başlamamış cümle.
     let hold = null; // Videoyu biz beklettiysek { need, resumeAt }.
     let lastTime = -1;
+    let seeked = false; // Son konum değişimi gerçek bir sarma mı?
     let flowingSince = 0; // Videonun kesintisiz aktığı süre için AudioContext anı.
 
     const fail = (error) => {
@@ -51,24 +54,25 @@
 
       const naturalDuration = await UD.tts.predict(segment.text, voice);
       if (stale()) return;
-      const { tempo } = UD.planSegment({
+      const { tempo, duration } = UD.planSegment({
         start: segment.start,
         nextStart: segments[index + 1]?.start ?? Infinity,
         naturalDuration,
-        playbackRate: video.playbackRate || 1,
+        playbackRate,
         speed: settings.speed,
       });
       const { samples, sampleRate } = await UD.tts.synthesize(segment.text, voice, tempo);
       if (stale()) return;
       segment.buffer = samples.length ? player.createBuffer(samples, sampleRate) : null;
       segment.tempo = tempo;
+      segment.planned = duration;
       segment.ready = true;
     };
 
     // Üretim tek sırada yürür; her seferinde konuma en yakın eksik cümle seçilir.
     const pump = () => {
       if (generating) return;
-      const horizon = video.currentTime + AHEAD * (video.playbackRate || 1);
+      const horizon = video.currentTime + AHEAD * playbackRate;
       const index = segments.findIndex((segment, i) => i >= cursor && !segment.ready);
       if (index < 0 || (segments[index].start > horizon && index >= cursor + MIN_READY)) return;
       generating = true;
@@ -114,12 +118,14 @@
 
     const start = (when, offset = 0) => {
       const { buffer } = segments[cursor];
-      pending = { index: cursor, tempo: segments[cursor].tempo, logged: false, ...player.play(buffer, when, offset) };
+      const { tempo, planned } = segments[cursor];
+      pending = { index: cursor, tempo, planned, logged: false, ...player.play(buffer, when, offset) };
     };
 
     const schedule = (lead, now) => {
       const { buffer } = segments[cursor];
-      if (!entersMiddle(lead)) return start(now + lead - player.latency());
+      const free = current ? current.end : now; // Çalan cümlenin üstüne binilmez.
+      if (!entersMiddle(lead)) return start(Math.max(free, now + lead - player.latency()));
       const offset = player.latency() - lead;
       if (offset < buffer.duration) start(now, offset);
       else cursor++;
@@ -148,19 +154,30 @@
       else console.log(line);
     };
 
+    // Cümle baştan sona çalındı mı, çalınmadıysa neyin durdurduğu.
+    const logEnd = (item, reason) => {
+      const length = item.end - item.when;
+      const played = Math.min(length, Math.max(0, player.now() - item.when));
+      const line = `[UD] #${item.index + 1} planlanan ${item.planned.toFixed(2)} sn, üretilen ${(length + item.offset).toFixed(2)} sn, çalınan ${played.toFixed(2)}/${length.toFixed(2)} sn, durduran: ${reason}`;
+      console.log(line);
+    };
+
     const advance = () => {
       const time = video.currentTime;
-      const rate = video.playbackRate || 1;
+      const rate = playbackRate;
       const moving = time !== lastTime;
       lastTime = time;
       const advancing = !video.paused && !video.seeking && video.readyState >= 3;
 
-      player.setRunning(Boolean(hold) || advancing || video.ended);
+      // Başlayan cümleyi yalnızca kullanıcının duraklatması bekletir; video takılırsa ses sürer.
+      player.setRunning(Boolean(hold) || !video.paused || video.ended);
       if (video.seeking) return;
       pump();
 
       const now = player.now();
       if (!advancing) flowingSince = now;
+      // Video takıldı: henüz başlamamış cümle, video yürüyünce yeniden planlanır.
+      if (pending && now < pending.when && !hold && !video.paused && !advancing) cancelPending();
       if (pending && now >= pending.when) {
         current = pending;
         pending = null;
@@ -168,7 +185,10 @@
         joining = false;
       }
       if (current && moving && advancing) logStart(current, time, rate, now);
-      if (current && now >= current.end) current = null;
+      if (current && now >= current.end) {
+        logEnd(current, 'kendiliğinden bitti');
+        current = null;
+      }
 
       // Sessizlikten ibaret cümlede çalınacak bir şey yoktur.
       while (segments[cursor]?.ready && !segments[cursor].buffer) cursor++;
@@ -181,8 +201,11 @@
       const untilStart = lead - player.latency();
       if (pending) {
         if (!moving) return; // Tarayıcı konumu henüz güncellemedi; bayat değerle plan kurma.
+        const free = current ? current.end : now;
         const ideal = now + Math.max(0, untilStart);
-        if (pending.when - now > 0.03 && Math.abs(ideal - pending.when) > DRIFT) {
+        // Çalan cümle yetişmeyecek: plan bırakılır, sonraki adımda video bekletilir.
+        if (ideal < free - DRIFT) return cancelPending();
+        if (pending.when - now > 0.03 && Math.abs(Math.max(free, ideal) - pending.when) > DRIFT) {
           cancelPending();
           if (!tooClose(lead)) schedule(lead, now);
         }
@@ -209,15 +232,16 @@
       ducker.update(Boolean(current || soon));
     };
 
-    const silence = () => {
+    const silence = (reason) => {
       cancelPending();
+      if (current) logEnd(current, reason);
       current?.stop();
       current = null;
       if (hold) hold.resumeAt = null;
     };
 
     const onSeek = () => {
-      silence();
+      silence('sarma');
       cursor = UD.segmentAt(segments, video.currentTime);
       joining = true;
     };
@@ -230,6 +254,19 @@
         segment.ready = false;
         segment.buffer = null;
       }
+    };
+
+    const onRateChange = () => {
+      const rate = video.playbackRate || 1;
+      if (rate === playbackRate) return; // Aynı hız birden çok kez bildirilebilir.
+      playbackRate = rate;
+      console.log(`[UD] Video hızı ${rate}x; sonraki cümleler yeniden üretiliyor`);
+      regenerate();
+    };
+
+    const onSeeking = () => {
+      seeked = Math.abs(video.currentTime - lastTime) >= SEEK_MIN;
+      if (seeked) onSeek();
     };
 
     const onPlay = () => {
@@ -245,7 +282,7 @@
       stopped = true;
       clearInterval(timer);
       abort.abort();
-      silence();
+      silence('dublaj kapandı');
       player.close();
       ducker.restore();
       if (hold && video.isConnected) video.play().catch(() => {});
@@ -254,9 +291,9 @@
 
     const listen = (target, type, handler) =>
       target.addEventListener(type, handler, { signal: abort.signal });
-    listen(video, 'seeking', onSeek);
-    listen(video, 'seeked', onSeek);
-    listen(video, 'ratechange', regenerate);
+    listen(video, 'seeking', onSeeking);
+    listen(video, 'seeked', () => seeked && onSeek());
+    listen(video, 'ratechange', onRateChange);
     listen(video, 'play', onPlay);
     listen(video, 'playing', () => {
       if (!hold) onStatus('');

@@ -2,7 +2,7 @@
 const form = document.getElementById('form');
 const speedValue = document.getElementById('speedValue');
 const showSpeed = () =>
-  (speedValue.value = `${Number(form.elements.speed.value).toFixed(1).replace('.', ',')}x`);
+  (speedValue.value = `${Number(form.elements.speed.value).toFixed(2).replace('.', ',')}x`);
 
 chrome.storage.local.get(['gender', 'number', 'speed']).then((stored) => {
   const settings = UD.normalizeSettings(stored);
