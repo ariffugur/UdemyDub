@@ -26,11 +26,32 @@ export async function createEngine(onProgress = () => {}) {
     return styles.get(voice);
   };
 
+  // Kilitlenme anında neyin beklendiğini söyleyebilmek için.
+  let activity = null; // { job, step, since }
+  let waiting = 0;
+  let gpuLost = null;
+  const mark = (step) => activity && Object.assign(activity, { step, since: Date.now() });
+  if (backend === 'webgpu') {
+    Promise.resolve(ort.env.webgpu?.device)
+      .then((device) => device?.lost)
+      .then((info) => {
+        if (!info) return;
+        gpuLost = info.message || info.reason || 'bilinmiyor';
+        console.warn(`[UD] Ekran kartı aygıtı kayboldu: ${gpuLost}`);
+      })
+      .catch(() => {});
+  }
+
   // Model tek seferde bir iş yapar; çağrılar sıraya girer.
   let queue = Promise.resolve();
-  const enqueue = (job) => {
-    const result = queue.then(job);
-    queue = result.catch(() => {});
+  const enqueue = (name, job) => {
+    waiting++;
+    const result = queue.then(() => {
+      waiting--;
+      activity = { job: name, step: 'başladı', since: Date.now() };
+      return job();
+    });
+    queue = result.catch(() => {}).then(() => (activity = null));
     return result;
   };
 
@@ -56,19 +77,31 @@ export async function createEngine(onProgress = () => {}) {
     backend,
     sampleRate: tts.sampleRate,
 
+    status: () => ({
+      job: activity?.job ?? null,
+      step: activity?.step ?? null,
+      seconds: activity ? (Date.now() - activity.since) / 1000 : 0,
+      waiting,
+      gpuLost,
+    }),
+
     /** Sesi üretmeden, tempo 1 iken konuşmanın kaç saniye süreceğini verir. */
     predictDuration: (text, voice) =>
-      enqueue(async () => UD.speechDuration(await totalDuration(text, await getStyle(voice)))),
+      enqueue('süre', async () => UD.speechDuration(await totalDuration(text, await getStyle(voice)))),
 
     /**
      * Uçları kırpılmış, istenen tempoya getirilmiş tek kanallı ses üretir.
      * @returns {Promise<Float32Array>}
      */
     synthesize: (text, voice, { tempo = 1, steps = 8 } = {}) =>
-      enqueue(async () => {
+      enqueue('üretim', async () => {
         const style = await getStyle(voice);
+        mark('süre tahmini');
         const { speed, stretch } = UD.splitTempo(await totalDuration(text, style), tempo);
-        const { wav, duration } = await tts.call(text, LANG, style, steps, BASE_SPEED * speed);
+        mark('metin kodlama');
+        // Son adımdan sonra ses çözücü de bu başlık altında görünür.
+        const onStep = (step, total) => mark(`adım ${step}/${total}`);
+        const { wav, duration } = await tts.call(text, LANG, style, steps, BASE_SPEED * speed, 0.3, onStep);
         const raw = Float32Array.from(wav.slice(0, Math.floor(tts.sampleRate * duration[0])));
         return UD.stretch(UD.trimSilence(raw, tts.sampleRate), tts.sampleRate, stretch);
       }),

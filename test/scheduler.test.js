@@ -84,3 +84,12 @@ test('segmentAt konumdaki veya sonraki cümleyi verir', () => {
   assert.equal(segmentAt(segments, 3), 1);
   assert.equal(segmentAt(segments, 9), 2);
 });
+
+test('isDistant: 60 saniyeden geride veya ufkun ilerisinde kalan cümle', () => {
+  const { isDistant } = globalThis.UD;
+  const at = (start) => ({ start, end: start + 2 });
+  assert.equal(isDistant(at(30), 100, 80), true);
+  assert.equal(isDistant(at(40), 100, 80), false);
+  assert.equal(isDistant(at(180), 100, 80), false);
+  assert.equal(isDistant(at(181), 100, 80), true);
+});

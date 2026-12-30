@@ -111,10 +111,14 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Sıradaki cümle zamanında hazır değilse video, cümle hazır olana kadar durur. Ses geç başlatılmaz.
 - Sarmada üretilmiş cümle varsa hemen çalar; yoksa yeni konum öne alınır ve video kısa süre bekler.
 - Ses veya çeviri isteği süresinde yanıt vermezse (WebGPU'da üretim 10 sn, çeviri 15 sn) offscreen belge yeniden kurulur ve dublaj bulunduğu yerden sürer. Aynı dakika içinde yine takılırsa dublaj kapanır, video orijinal sesle sürer ve neden gösterilir. Olay `[UD]` ile yazılır.
-- Üretim gerçek zamandan yavaşsa kullanıcı uyarılır ve üretim adımı bir kademe düşürülür.
+- Arka plandaki sekmede dublaj sürer. Tarayıcı zamanlayıcıları yavaşlatsa da ses geç kalmaz, gerekirse video bekler.
+- Uykudan dönünce ses saati yeniden başlatılır; ses üretimi hata verirse motor bir kez yeniden kurulur.
+- Eklentinin kendi bekletmesi 20 sn sürerse durum konsola yazılır, yarım işler bırakılır ve bulunulan yerden yeniden başlanır. 20 sn daha sürerse dublaj kapanır, video orijinal sesle sürer ve neden gösterilir. Motorun kendi toparlanması ve süresi dolmamış yavaş istek bu süreye sayılmaz. Kullanıcının veya tarayıcının duraklattığı video başlatılmaz.
+- Üretilmiş ses, konumun 60 sn gerisinden üretim ufkunun biraz ilerisine kadar bellekte tutulur; bırakılan cümleye dönülürse yeniden üretilir.
+- Üretim gerçek zamandan yavaşsa kullanıcı uyarılır ve üretim adımı bir kademe düşürülür (Faz 7).
 
 ### G5. Doğal ses
-- Motor: Supertonic 3, 44,1 kHz, dil `tr`, 8 üretim adımı. Adım için ayar yoktur; yavaş bilgisayarda düşürme Faz 4'tedir.
+- Motor: Supertonic 3, 44,1 kHz, dil `tr`, 8 üretim adımı. Adım için ayar yoktur; yavaş bilgisayarda düşürme Faz 7'dedir.
 - Cümleler bölünmeden, tek seferde üretilir.
 - Konuşma hızı ayarı yoktur. Temel tempo video hızıdır; cümle süreye sığsa bile uygulanır. Video 1x'in altındaysa ses 1x kalır.
 - Cümle sığmazsa tempoya en fazla **1,25 kat** eklenir.
@@ -141,6 +145,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Kullanıcı oynatıcının ses düzeyini değiştirirse yeni düzey korunur.
 - Dublaj kapatılınca orijinal ses eski düzeyinde kalır.
 - Duraklatmada iki ses birlikte durur.
+- Aynı anda yalnızca bir sekmede dublaj çalar: son başlatılan çalar; öbür sekmenin dublajı kapanır, videosu duraklar ve nedeni düğmenin yanında yazar.
 - Eklentinin kendi bekletmesi, kullanıcının duraklatmasıyla karıştırılmaz.
 
 ### G8. Ayarlar

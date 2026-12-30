@@ -54,6 +54,7 @@
         "src/content/controller.js",
         "src/content/overlay.js",
         "src/content/preview.js",
+        "src/content/exclusive.js",
         "src/content/main.js"
       ],
       "run_at": "document_idle"

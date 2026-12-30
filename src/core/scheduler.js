@@ -44,6 +44,10 @@
   UD.readyUntil = (segments, position) =>
     segments.find((segment) => segment.end > position && !segment.ready)?.start ?? Infinity;
 
+  /** Sesi bellekte tutulmaya değmeyecek kadar geride veya ileride mi? `ahead` üretim ufkudur. */
+  UD.isDistant = (segment, position, ahead, behind = 60) =>
+    segment.end < position - behind || segment.start > position + ahead;
+
   /** Konumdaki, yoksa sonraki cümlenin sırası; hepsi geçtiyse dizinin uzunluğu. */
   UD.segmentAt = (segments, position) => {
     const index = segments.findIndex((segment) => segment.end > position);

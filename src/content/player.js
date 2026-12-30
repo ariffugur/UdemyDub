@@ -39,9 +39,19 @@
         };
       },
 
+      /** `delay` saniye sonra haber verir. Arka planda yavaşlatılan `setTimeout`'tan bağımsızdır. */
+      wake: (delay, callback) => {
+        const source = context.createConstantSource();
+        source.onended = callback;
+        source.start();
+        source.stop(context.currentTime + delay);
+      },
+
       /** Durdurunca saat de durur: çalan cümle kaldığı yerden sürer. */
       setRunning: (value) => {
-        if (value === running) return;
+        // Uykudan dönünce ses saati kendiliğinden durmuş kalabilir.
+        const stalled = value && context.state !== 'running' && context.state !== 'closed';
+        if (value === running && !stalled) return;
         running = value;
         (value ? context.resume() : context.suspend()).catch(() => {});
       },

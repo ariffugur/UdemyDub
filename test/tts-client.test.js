@@ -49,6 +49,7 @@ test('yanıt gelmezse belge yeniden kurulur ve istek yinelenir', async (t) => {
   assert.equal(count('reset'), 1);
   assert.equal(count('load'), 1, 'model yeniden yüklenmeli');
   assert.ok(warnings.some((line) => line.startsWith('[UD]') && line.includes('predict')));
+  assert.ok(warnings.some((line) => line.startsWith('[UD] Motor durumu')), 'kilitlenme kaydı');
 });
 
 test('ses ve çeviri birlikte takılırsa belge bir kez kurulur', async (t) => {
@@ -104,4 +105,55 @@ test('eklenti yenilendiyse yeniden kurmayı denemez', async (t) => {
   delete globalThis.chrome.runtime.id;
   assert.match((await settle(tts.predict('a', 'F1'))).error.message, /yenile/);
   assert.equal(count('reset'), 0);
+});
+
+test('ses üretimi hata verirse (ekran kartı kaybı) belge yenilenip sürer', async (t) => {
+  const { tts, settle, count } = setup(t, (type, documents) =>
+    documents === 1 && type === 'predict' ? { error: 'device lost' } : healthy(type, documents));
+  assert.deepEqual(await settle(tts.predict('a', 'F1')), { value: 2 });
+  assert.equal(count('reset'), 1);
+});
+
+test('hata sürerse kendi iletisiyle bildirilir, sürekli yeniden kurulmaz', async (t) => {
+  const { tts, settle, count } = setup(t, (type, documents) =>
+    type === 'predict' ? { error: 'model bozuk' } : healthy(type, documents));
+  assert.equal((await settle(tts.predict('a', 'F1'))).error.message, 'model bozuk');
+  assert.equal(count('reset'), 1);
+});
+
+test('yükleme ve çeviri hatası yeniden kurmadan bildirilir', async (t) => {
+  const { tts, settle, count } = setup(t, () => ({ error: 'assets eksik' }));
+  assert.equal((await settle(tts.load())).error.message, 'assets eksik');
+  assert.equal((await settle(tts.translate(['Hi']))).error.message, 'assets eksik');
+  assert.equal(count('reset'), 0);
+});
+
+test('uyku yüzünden geç dolan süre sınırı motoru bozuk saymaz', async (t) => {
+  let calls = 0;
+  const { tts, count } = setup(t, (type) => (++calls === 1 ? NEVER : healthy(type)));
+  const request = tts.predict('a', 'F1');
+  for (let k = 0; k < 5; k++) await new Promise(setImmediate);
+  t.mock.timers.tick(3_600_000);
+  assert.equal(await request, 2);
+  assert.equal(count('reset'), 0);
+});
+
+test('istemci yavaş isteği ve toparlanmayı bildirir', async (t) => {
+  const { tts, settle } = setup(t, (type, documents) => (documents === 1 ? NEVER : healthy(type, documents)));
+  assert.equal(tts.state(), null);
+  const request = tts.predict('a', 'F1');
+  for (let k = 0; k < 5; k++) await new Promise(setImmediate);
+  assert.equal(tts.state(), null);
+  t.mock.timers.tick(6000);
+  assert.equal(tts.state(), 'slow');
+  const seen = new Set();
+  const watch = setImmediate(function look() {
+    seen.add(tts.state());
+    if (!seen.has('done')) setImmediate(look);
+  });
+  await settle(request);
+  seen.add('done');
+  clearImmediate(watch);
+  assert.ok(seen.has('restarting'));
+  assert.equal(tts.state(), null);
 });

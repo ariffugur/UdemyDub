@@ -48,3 +48,36 @@ test('kullanıcının değiştirdiği düzey korunur', (t) => {
   ducker.restore();
   assert.equal(video.volume, 0.4);
 });
+
+test('ses saati kendiliğinden durduysa yeniden başlatılır', (t) => {
+  let resumed = 0;
+  const context = {
+    state: 'running',
+    resume: async () => resumed++,
+    suspend: async () => {},
+    close: async () => {},
+  };
+  globalThis.AudioContext = function () {
+    return context;
+  };
+  t.after(() => delete globalThis.AudioContext);
+  const player = globalThis.UD.createPlayer();
+  player.setRunning(true);
+  assert.equal(resumed, 0);
+  context.state = 'interrupted';
+  player.setRunning(true);
+  assert.equal(resumed, 1);
+});
+
+test('uyandırma ses saatine göre kurulur', (t) => {
+  const source = { connect() {}, start() {}, stop: (when) => (source.stopAt = when) };
+  globalThis.AudioContext = function () {
+    return { currentTime: 5, createConstantSource: () => source };
+  };
+  t.after(() => delete globalThis.AudioContext);
+  let woken = 0;
+  globalThis.UD.createPlayer().wake(0.25, () => woken++);
+  assert.equal(source.stopAt, 5.25);
+  source.onended();
+  assert.equal(woken, 1);
+});

@@ -47,15 +47,27 @@ Ses deneme sayfasındaki çeviri bölümünde:
 - [ ] Kadın/Erkek değişimi sonraki cümlede etkili
 
 ## Senkron
+
+Gerçek Udemy dersinde, konsol açıkken. Sahte sayfada denenemeyenler bunlar; kısa liste:
+
+- [ ] Bilgisayarı ders çalarken uyut, birkaç dakika sonra uyandır: dublaj sürüyor veya nedeni yazıyor
+- [ ] Ders sekmesini 10 dakika arkada bırak, bir de pencereyi küçült: ses sürüyor, video uzun süre takılıp kalmıyor
+- [ ] İki sekmede iki ders aç, ikisinde de Dublaj'a bas: yalnızca sonuncusu konuşuyor, öbürü duraklamış ve "başka bir sekmede başlatıldı" yazıyor
+- [ ] "Sonraki ders" düğmesine art arda bas, sonra Dublaj'ı aç: yeni dersin metni okunuyor, eski ses yok
+- [ ] 2x hızda birkaç dakika izle, hızı değiştir: cümle yarım kalmıyor, ses geç kalmıyor
+- [ ] 10 dakika izledikten sonra 5 dakika geriye sar: kısa beklemeyle yeniden okuyor
+- [ ] Ses motoru takılırsa: konsoldaki `[UD] Motor durumu` satırını kaydet
+- [ ] Video uzun beklerse: 20 sn sonra kendiliğinden sürüyor veya 40 sn sonra mesajla kapanıp orijinal sesle devam ediyor; `[UD] Video 20 sn'dir bekliyor` satırını kaydet
+
+Genel:
+
 - [ ] Konsol kaydında hiçbir cümle 100 ms'den fazla gecikmiyor
 - [ ] Duraklat/devam: cümle kaldığı yerden sürüyor
 - [ ] 10 sn geri: hemen çalıyor
 - [ ] Uzak bir noktaya sarma: kısa bekleme, sonra eşzamanlı
 - [ ] Hızlı arka arkaya sarma: üst üste ses yok
-- [ ] 1.25x, 1.5x ve 2x video hızı: ses videoyla hızlanıyor, hiçbir cümle yarım kalmıyor
 - [ ] Uzun cümlede video bekliyor ve kendiliğinden sürüyor
 - [ ] Bekletme sırasında kullanıcı duraklatırsa video kendiliğinden başlamıyor
-- [ ] 10 dakika kesintisiz: tampon boşalmıyor, bellek sürekli artmıyor
 
 ## Gezinme
 - [ ] Sonraki derse geçiş

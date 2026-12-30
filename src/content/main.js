@@ -13,6 +13,15 @@
 
   const findVideo = () => document.querySelector(UD.selectors.video);
   const preview = UD.createPreviewGate({ findVideo, getDub: () => dub });
+  const exclusive = UD.createExclusive({
+    storage: chrome.storage,
+    onTaken: () => {
+      const video = findVideo();
+      pausedVideo = null;
+      turnOff('Dublaj başka bir sekmede başlatıldı.');
+      video?.pause(); // Orijinal ses de öbür sekmedeki dublajın üstüne binmesin.
+    },
+  });
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const waitForCaption = async () => {
@@ -43,6 +52,7 @@
   const turnOff = (message = '') => {
     attempt++;
     starting = false;
+    exclusive.release();
     const active = dub;
     dub = null;
     active?.stop();
@@ -57,6 +67,7 @@
     const cancelled = () => id !== attempt;
     const video = findVideo();
     starting = true;
+    exclusive.claim();
     overlay.setActive(true);
     overlay.setStatus('Hazırlanıyor…');
     pausedVideo = video.paused ? null : video;

@@ -26,7 +26,7 @@ class FakeVideo extends EventTarget {
   }
 }
 
-async function setup(t, { natural = 3, translate } = {}) {
+async function setup(t, { natural = 3, translate, count = 12 } = {}) {
   t.mock.timers.enable({ apis: ['setInterval'] });
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'warn', () => {});
@@ -36,8 +36,12 @@ async function setup(t, { natural = 3, translate } = {}) {
   const requests = [];
   const stops = [];
   const clock = { time: 0, running: true };
+  let wall = 0; // Duvar saati (ms); ses saati dursa da ilerler.
+  t.mock.method(performance, 'now', () => wall);
+  let players = 0;
+  let wakes = []; // Ses saatine bağlı uyandırmalar; zamanlayıcı yavaşlasa da gelir.
 
-  UD.createPlayer = () => ({
+  UD.createPlayer = () => (players++, (clock.frozen = false), {
     now: () => clock.time,
     latency: () => 0.03,
     createBuffer: (samples) => ({ duration: samples.length / 100 }),
@@ -48,6 +52,7 @@ async function setup(t, { natural = 3, translate } = {}) {
       return sound;
     },
     setRunning: (value) => (clock.running = value),
+    wake: (delay, callback) => wakes.push({ at: clock.time + delay, callback }),
     close: () => {},
   });
   const ducker = { restored: false };
@@ -60,7 +65,7 @@ async function setup(t, { natural = 3, translate } = {}) {
     },
   };
 
-  const segments = Array.from({ length: 12 }, (_, i) => ({ start: 1 + i * 2, end: 3 + i * 2, text: `${i}` }));
+  const segments = Array.from({ length: count }, (_, i) => ({ start: 1 + i * 2, end: 3 + i * 2, text: `${i}` }));
   const dub = UD.createDub({
     video,
     segments,
@@ -71,18 +76,31 @@ async function setup(t, { natural = 3, translate } = {}) {
   });
   t.after(() => dub.stop());
 
-  const run = async (seconds, { stalled = false } = {}) => {
+  const lags = []; // Ses başladığında videonun cümle başını ne kadar geçtiği (sn).
+  const heard = new Set();
+  // `every`: zamanlayıcı yalnızca bu kadar saniyede bir çalışır (arka plan sekmesi).
+  const run = async (seconds, { stalled = false, every = STEP } = {}) => {
+    const skip = Math.round(every / STEP);
     for (let i = 0; i < seconds / STEP; i++) {
-      if (clock.running) clock.time += STEP;
+      wall += STEP * 1000;
+      if (clock.running && !clock.frozen) clock.time += STEP;
       if (!video.paused && !stalled) video.currentTime += STEP * video.playbackRate;
-      t.mock.timers.tick(25);
+      if (i % skip === 0) t.mock.timers.tick(25);
+      const due = wakes.filter((wake) => wake.at <= clock.time);
+      wakes = wakes.filter((wake) => wake.at > clock.time);
+      due.forEach((wake) => wake.callback());
       await new Promise(setImmediate);
+      for (const sound of sounds) {
+        if (heard.has(sound) || sound.stoppedAt !== null || clock.time < sound.when) continue;
+        heard.add(sound);
+        lags.push(video.currentTime - segments[heard.size - 1].start);
+      }
     }
   };
   // Başlamış cümleler; başlamadan iptal edilenler sayılmaz.
   const started = () => sounds.filter((s) => clock.time > s.when && (s.stoppedAt ?? Infinity) > s.when);
   const cut = () => started().filter((s) => s.stoppedAt !== null && s.stoppedAt < s.end - 1e-6);
-  return { video, clock, dub, run, started, cut, requests, sounds, stops, ducker };
+  return { players: () => players, lags, video, clock, dub, run, started, cut, requests, sounds, stops, ducker };
 }
 
 test('sığmayan cümleler kesilmez, üst üste binmez; video bekler', async (t) => {
@@ -297,4 +315,163 @@ test('örnek sırasında dublaj kapanırsa videoyu başlatmayı bekleyene bırak
   dub.stop();
   assert.equal(video.paused, true);
   assert.equal(owed, 1);
+});
+
+for (const natural of [1.5, 3]) {
+  test(`zamanlayıcı saniyede bire yavaşlasa da ses geç kalmaz (cümle ${natural} sn)`, async (t) => {
+    const { run, lags, started, cut } = await setup(t, { natural });
+    await run(30, { every: 1 });
+    assert.ok(started().length >= 8);
+    assert.equal(cut().length, 0);
+    assert.ok(Math.max(...lags) <= 0.1, `en büyük gecikme ${Math.max(...lags).toFixed(2)} sn`);
+  });
+}
+
+test('uzakta kalan cümlelerin sesi bırakılır, geri sarılınca yeniden üretilir', async (t) => {
+  const { video, run, requests, started, cut } = await setup(t, { natural: 1.5, count: 100 });
+  const seek = (time) => {
+    video.currentTime = time;
+    video.fire('seeking');
+    video.fire('seeked');
+  };
+  const times = (text) => requests.filter((request) => request.text === text).length;
+  await run(150);
+  seek(120); // 60 saniyenin içinde: ses bellekte.
+  await run(3);
+  assert.equal(times('60'), 1);
+  const before = started().length;
+  seek(5); // Çok geride: yeniden üretilir.
+  await run(6);
+  assert.equal(times('2'), 2);
+  assert.ok(started().length > before);
+  seek(120); // Aradaki sarmada ufkun ilerisinde kaldığı için o da bırakılmıştı.
+  await run(3);
+  assert.equal(times('60'), 2);
+  assert.equal(cut().length, 2);
+});
+
+test('zamanlayıcı dursa bile bekleyen video gecikmeden sürer', async (t) => {
+  const { run, video, lags, started } = await setup(t, { natural: 3 });
+  await run(30, { every: 30 }); // Sığmayan cümleler: video her seferinde bekler.
+  assert.ok(video.currentTime >= 15, `video ${video.currentTime.toFixed(1)} sn'de kaldı`);
+  assert.ok(started().length >= 7);
+  assert.ok(Math.max(...lags) <= 0.1);
+});
+
+// Bekletmenin hiç bitmemesi: hiç yanıtlanmayan istek.
+const NEVER = () => new Promise(() => {});
+const warned = (text) => console.warn.mock.calls.map((call) => call.arguments[0]).filter((line) => line.includes(text));
+
+test('bekletme 20 sn sürerse bekleyen iş bırakılır, bulunduğu yerden sürer', async (t) => {
+  const { video, run, started, stops, players } = await setup(t);
+  const { predict } = UD.tts;
+  let abandon;
+  UD.tts.predict = () => new Promise((_, no) => (abandon = no));
+  await run(19);
+  assert.equal(players(), 1);
+  UD.tts.predict = predict;
+  await run(3);
+  assert.equal(warned('bekliyor').length, 1);
+  assert.match(warned('bekliyor')[0], /"sesHazır":false/);
+  assert.equal(players(), 2);
+  abandon(new Error('geç gelen hata')); // Bırakılan işin sonucu dublajı etkilemez.
+  await run(5);
+  assert.equal(stops.length, 0);
+  assert.equal(video.paused, false);
+  assert.ok(started().length >= 1);
+});
+
+for (const [name, hang] of [
+  ['ses', () => ({})],
+  ['çeviri', () => ({ translate: NEVER })],
+]) {
+  test(`${name} hiç gelmezse 20 sn daha sonra dublaj kapanır, video orijinal sesle sürer`, async (t) => {
+    const { video, run, stops, ducker, players } = await setup(t, hang());
+    if (name === 'ses') UD.tts.predict = NEVER;
+    await run(39);
+    assert.equal(stops.length, 0);
+    assert.equal(video.paused, true);
+    await run(3);
+    assert.equal(players(), 2);
+    assert.match(stops[0]?.message, /Dublaj kapatıldı/);
+    assert.equal(video.paused, false);
+    assert.equal(ducker.restored, true);
+  });
+}
+
+test('ses saati donarsa bekletme yeni oynatıcıyla çözülür', async (t) => {
+  const { video, clock, run, stops, players } = await setup(t);
+  await run(2);
+  video.currentTime = 15;
+  video.fire('seeking');
+  video.fire('seeked');
+  const { predict } = UD.tts;
+  UD.tts.predict = NEVER;
+  video.playbackRate = 1.1;
+  video.fire('ratechange');
+  await run(4);
+  assert.equal(video.paused, true);
+  clock.frozen = true;
+  UD.tts.predict = predict;
+  await run(25);
+  assert.equal(players(), 2);
+  assert.equal(stops.length, 0);
+  assert.equal(video.paused, false);
+});
+
+test('motor toparlanırken süre işlemez, bitince sıfırdan sayılır', async (t) => {
+  const { run, stops, players } = await setup(t);
+  let state = null;
+  UD.tts.predict = NEVER;
+  UD.tts.state = () => state;
+  await run(8);
+  state = 'restarting';
+  await run(60);
+  assert.equal(players(), 1);
+  state = null;
+  await run(19);
+  assert.equal(players(), 1);
+  await run(2);
+  assert.equal(players(), 2);
+  assert.equal(stops.length, 0);
+});
+
+test('süresi dolmamış yavaş istek beklenir', async (t) => {
+  const { run, players } = await setup(t);
+  UD.tts.predict = NEVER;
+  UD.tts.state = () => 'slow';
+  await run(60);
+  assert.equal(players(), 1);
+});
+
+test('kullanıcı duraklattıysa karışılmaz', async (t) => {
+  const { video, run, stops, players } = await setup(t);
+  UD.tts.predict = NEVER;
+  await run(5);
+  await video.play(); // Beklerken tıklama "duraklat" demektir.
+  assert.equal(video.paused, true);
+  await run(90);
+  assert.equal(video.paused, true);
+  assert.equal(players(), 1);
+  assert.equal(stops.length, 0);
+});
+
+test('tarayıcı duraklattıysa video kendiliğinden başlatılmaz', async (t) => {
+  const { video, run, stops, players } = await setup(t);
+  await run(5);
+  video.pause();
+  video.fire('pause');
+  await run(90);
+  assert.equal(video.paused, true);
+  assert.equal(players(), 1);
+  assert.equal(stops.length, 0);
+});
+
+test('ses örneği sürerken süre işlemez', async (t) => {
+  const { dub, run, players } = await setup(t);
+  UD.tts.predict = NEVER;
+  await run(5);
+  dub.suspend({});
+  await run(90);
+  assert.equal(players(), 1);
 });
