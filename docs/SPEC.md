@@ -144,7 +144,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Düzey popup'taki %0-%100 sürgüsüyle seçilir (varsayılan %15) ve kullanıcının oynatıcıda seçtiği düzeye oranlanır. Değişiklik hemen uygulanır.
 - Kullanıcı oynatıcının ses düzeyini değiştirirse yeni düzey korunur.
 - Dublaj kapatılınca orijinal ses eski düzeyinde kalır.
-- Dublaj düğmesi ve durum yazısı tam ekranda ve sinema modunda da görünür; mod değişimi dublajı kesmez. Düğme, oynatıcı kontrolleri gizlenince gizlenmez.
+- Dublaj düğmesi ve durum yazısı tam ekranda ve sinema modunda da görünür; mod değişimi dublajı kesmez. Düğme, oynatıcı kontrolleri gizlenince gizlenmez. Kanıt: kullanıcı, gerçek Udemy (2026-12-30).
 - Duraklatmada iki ses birlikte durur.
 - Aynı anda yalnızca bir sekmede dublaj çalar: son başlatılan çalar; öbür sekmenin dublajı kapanır, videosu duraklar ve nedeni düğmenin yanında yazar.
 - Eklentinin kendi bekletmesi, kullanıcının duraklatmasıyla karıştırılmaz.
@@ -165,7 +165,7 @@ Kapsam Brave'dir (2026-12-30). "Sahte sayfa": Udemy'yi taklit eden yerel sayfada
 
 - [x] Hiçbir cümle, videodaki başlangıcından 100 ms'den fazla geç başlamaz. Kanıt: sahte sayfa; 120 cümlede en çok 28 ms, 10 sarmada 21 ms, arka plan sekmesinde 25 ms. Gerçek Udemy'de konsoldaki GEÇ satırlarına bakılmadı.
 - [x] Model yüklüyken dublaj 5 saniye içinde başlar. Kanıt: sahte sayfa, 1,2 sn (modelin ilk yüklemesiyle 14,6 sn).
-- [ ] 10 dakikalık derste, başlangıçtan sonra tampon boşaldığı için bekleme olmaz (hedef bilgisayarda). Denenmedi (10 dakika): sahte sayfada 9,5 dakikada bekleme olmadı.
+- [ ] 10 dakikalık derste, başlangıçtan sonra tampon boşaldığı için bekleme olmaz (hedef bilgisayarda). Denenmedi (10 dakika): sahte sayfada 9,5 dakikada bekleme olmadı; kullanıcı gerçek derste bu denemeyi yapmadı.
 - [x] 10 kez ileri/geri sarmada üst üste binen ses oluşmaz. Kanıt: sahte sayfa, 25 seste 0.
 - [x] Kullanıcı en az bir kadın ve bir erkek sesini "doğal" bulur. Kanıt: kullanıcı, Faz 0; 10 sesin hepsi.
 - [x] Ders değişince eski dersin sesi susar. Kanıt: kullanıcı, gerçek Udemy (Faz 1 ve Faz 4).
