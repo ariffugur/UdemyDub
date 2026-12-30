@@ -41,7 +41,7 @@ Karar tarayıcı adına göre değil, özelliğin varlığına göre verilir. Tr
 2. Oynatıcının üzerindeki **Dublaj** düğmesine basar.
 3. Video durur, "Hazırlanıyor" görünür, ilk cümleler üretilir.
 4. Video ve Türkçe ses birlikte başlar. Orijinal ses, Türkçe cümle okunurken kısılır.
-5. Kullanıcı popup'tan Kadın/Erkek, ses numarası ve konuşma hızını değiştirebilir.
+5. Kullanıcı popup'tan Kadın/Erkek ve ses numarasını değiştirebilir.
 6. Düğmeye yeniden basınca her şey eski hâline döner.
 
 ## Veri akışı
@@ -60,7 +60,8 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Terim sözlüğü | `src/core/glossary.js` | Terimlerin çevirisini ve okunuşunu düzeltir |
 | Çevirmen | `src/content/translator.js` | Translator API veya Bergamot, önbellek |
 | Zamanlayıcı | `src/core/scheduler.js` | Tempo, bekletme ve tampon kararı |
-| Ses hazırlığı | `src/core/audio.js` | Baştaki ve sondaki sessizliği kırpar |
+| Ses hazırlığı | `src/core/audio.js` | Sessizliği kırpar, tempoyu model ile hızlandırma arasında böler |
+| Hızlandırma | `src/core/stretch.js` | Perdeyi koruyarak kısaltır (WSOLA) |
 | Ses motoru | `src/tts/engine.js` | Supertonic 3: süre ölçümü ve üretim |
 | Motor sahibi | `src/tts/offscreen.js` | Modeli yüklü tutar, üretim kuyruğunu işler |
 | Oynatıcı | `src/content/player.js` | Web Audio ile tam zamanında çalar |
@@ -103,15 +104,15 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 ### G5. Doğal ses
 - Motor: Supertonic 3, 44,1 kHz, dil `tr`, varsayılan 8 üretim adımı.
 - Cümleler bölünmeden, tek seferde üretilir.
-- Kullanıcı konuşma hızını **1,0x-1,35x** arasında seçer; varsayılan 1,0x.
-- `tempo = konuşma hızı × video hızı`; cümle süreye sığsa bile uygulanır. Video 1x'in altındaysa ses yavaşlamaz.
+- Konuşma hızı ayarı yoktur. Temel tempo video hızıdır; cümle süreye sığsa bile uygulanır. Video 1x'in altındaysa ses 1x kalır.
 - Cümle sığmazsa tempoya en fazla **1,25 kat** eklenir.
-- Toplam tempo **1,35**'i geçmez. Model bunun üstünde kelime yutuyor (ölçüm: `docs/PLAN.md` karar günlüğü).
+- Toplam tempo **1,9**'u geçmez. Hiçbir cümle 0,35 sn'den kısaya sıkıştırılmaz; tek kelimelik cümleler bunun altında anlaşılmıyor.
+- **1,35**'e kadar tempo modelde üretilir (üstünde model kelime yutuyor), kalanı perdeyi koruyan WSOLA ile hızlandırılır.
 - Üst sınır yetmezse video, cümle bitene kadar bekler. Ses daha fazla hızlandırılmaz.
 - Başlayan cümle sonuna kadar okunur. Sesi yalnızca duraklatma, sarma, ders değişimi ve dublajı kapatma durdurur.
-- Model, cümlenin başına ve sonuna hızdan bağımsız sessizlik koyar. Tempo modele doğrudan değil, `UD.modelSpeed` ile yalnızca konuşmaya düşecek biçimde verilir.
-- Tempo üretim sırasında verilir; hazır sesin hızı değiştirilmez.
-- Video hızı veya konuşma hızı değişince çalan cümle eski temposuyla biter, çalınmamış cümleler yeni tempoyla yeniden üretilir.
+- Model, cümlenin başına ve sonuna hızdan bağımsız sessizlik koyar. Tempo modele doğrudan değil, `UD.splitTempo` ile yalnızca konuşmaya düşecek biçimde verilir.
+- Tempo bütünüyle çalmadan önce, üretim aşamasında uygulanır. Oynatıcı ve zamanlama hazır sesin gerçek süresini kullanır; `playbackRate` ile hızlandırma yapılmaz.
+- Video hızı değişince çalan cümle eski temposuyla biter, çalınmamış cümleler yeni tempoyla yeniden üretilir.
 - Teknik terimler için okunuş düzeltmesi yapılabilir (ör. `API` > `ey pi ay`).
 
 ### G6. Ses seçimi
@@ -133,7 +134,6 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Cinsiyet | Kadın |
 | Ses numarası | 1 |
 | Orijinal ses düzeyi | %15 |
-| Konuşma hızı | 1,0x |
 | Üretim adımı | 8 |
 | Terim sözlüğü | Boş |
 
@@ -158,7 +158,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | `.vtt` isteğini CORS engelleyebilir | Önce izinsiz dene; olmazsa `udemycdn.com` iznini sor |
 | Diğer Chromium tarayıcılarında çeviri API'si olmayabilir | Özellik denetimi; Faz 2'de Bergamot |
 | Bergamot İngilizce > Türkçe modeli Brave'de çalışmayabilir | Faz 2 küçük bir denemeyle başlar |
-| Hızlı videoda ses 1,35 tempoda kalır, video sık bekler | Kelime yutulmasına yeğlendi; etkin hız düşer |
+| 1,35 üstünde sonradan hızlandırılan ses yapay duyulabilir | Udemy'de dinle; beğenilmezse `UD.MAX_TEMPO` düşürülür |
 | Supertonic arşivlendi, güncelleme almıyor | Kod `vendor/` içinde, model sürümü sabit ve yerel |
 
 ## Lisanslar

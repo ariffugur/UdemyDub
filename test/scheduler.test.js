@@ -26,10 +26,10 @@ test('sınır aşılırsa tempo durur, video bekler', () => {
   near(plan.hold, 4);
 });
 
-test('tempo, cümle süreye sığsa bile konuşma hızı × video hızıdır', () => {
+test('tempo, cümle süreye sığsa bile video hızını izler', () => {
   const roomy = { start: 0, nextStart: 60, naturalDuration: 3 };
-  near(planSegment({ ...roomy, playbackRate: 1.25 }).tempo, 1.25);
-  near(planSegment({ ...roomy, playbackRate: 1.25, speed: 1.1, maxTempo: 1.9 }).tempo, 1.375);
+  assert.equal(planSegment({ ...roomy, playbackRate: 1.25 }).tempo, 1.25);
+  assert.equal(planSegment({ ...roomy, playbackRate: 1.75 }).tempo, 1.75);
   assert.equal(planSegment({ ...roomy, playbackRate: 0.5 }).tempo, 1);
 });
 
@@ -54,27 +54,28 @@ test('readyUntil ilk hazır olmayan cümlenin başını verir', () => {
   assert.equal(readyUntil(segments, 8), Infinity);
 });
 
-test('seçilen konuşma hızı alt sınırdır', () => {
-  const plan = planSegment({ start: 0, nextStart: 60, naturalDuration: 3, speed: 1.2 });
-  assert.equal(plan.tempo, 1.2);
-  near(plan.duration, 2.5);
-});
-
 test('sığmayan cümle en fazla 1,25 kat hızlanır, kalanında video bekler', () => {
-  const tight = { start: 0, nextStart: 1, naturalDuration: 20, maxTempo: 1.9 };
-  near(planSegment({ ...tight, speed: 1.2 }).tempo, 1.5);
-  near(planSegment({ ...tight, playbackRate: 1.5 }).tempo, 1.875);
-  near(planSegment({ ...tight, playbackRate: 0.75 }).tempo, 1.25);
-  assert.ok(planSegment(tight).hold > 0);
+  const tight = { start: 0, nextStart: 1, naturalDuration: 20 };
+  assert.equal(planSegment(tight).tempo, 1.25);
+  assert.equal(planSegment({ ...tight, playbackRate: 1.5 }).tempo, 1.875);
+  assert.equal(planSegment({ ...tight, playbackRate: 0.75 }).tempo, 1.25);
+  assert.ok(planSegment({ ...tight, playbackRate: 1.5 }).hold > 0);
 });
 
-test('toplam tempo sınırı hiçbir hızda aşılmaz', () => {
-  for (const playbackRate of [1, 1.5, 2, 3]) {
+test('toplam tempo sınırı hiçbir video hızında aşılmaz', () => {
+  for (const playbackRate of [1, 1.5, 1.75, 2, 3]) {
     for (const nextStart of [1, 60]) {
-      const plan = planSegment({ start: 0, nextStart, naturalDuration: 9, playbackRate, speed: 1.4 });
+      const plan = planSegment({ start: 0, nextStart, naturalDuration: 9, playbackRate });
       assert.ok(plan.tempo <= MAX_TEMPO);
     }
   }
+});
+
+test('tek kelimelik cümle anlaşılmaz olacak kadar kısaltılmaz', () => {
+  const word = { start: 0, nextStart: 60, playbackRate: 1.9 };
+  near(planSegment({ ...word, naturalDuration: 0.5 }).duration, 0.35);
+  assert.equal(planSegment({ ...word, naturalDuration: 0.3 }).tempo, 1);
+  assert.equal(planSegment({ ...word, naturalDuration: 2 }).tempo, 1.9);
 });
 
 test('segmentAt konumdaki veya sonraki cümleyi verir', () => {

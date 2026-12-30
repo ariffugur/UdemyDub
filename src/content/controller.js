@@ -30,7 +30,7 @@
 
     let stopped = false;
     let playbackRate = video.playbackRate || 1; // Üretimin dayandığı video hızı.
-    let revision = 0; // Ses veya hız değişince artar; eski üretimler elenir.
+    let revision = 0; // Ses veya video hızı değişince artar; eski üretimler elenir.
     let generating = false;
     let cursor = UD.segmentAt(segments, video.currentTime); // Sıradaki cümle.
     let joining = true; // Sarma sonrası: cümleye ortasından girilebilir.
@@ -59,7 +59,6 @@
         nextStart: segments[index + 1]?.start ?? Infinity,
         naturalDuration,
         playbackRate,
-        speed: settings.speed,
       });
       const { samples, sampleRate } = await UD.tts.synthesize(segment.text, voice, tempo);
       if (stale()) return;
@@ -309,7 +308,7 @@
     return {
       stop: () => stop(),
       setSettings: (next) => {
-        const changed = UD.voiceId(next) !== UD.voiceId(settings) || next.speed !== settings.speed;
+        const changed = UD.voiceId(next) !== UD.voiceId(settings);
         settings = next;
         if (changed) regenerate();
       },

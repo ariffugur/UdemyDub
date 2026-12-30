@@ -45,9 +45,8 @@ playButton.addEventListener('click', async () => {
 
     status.textContent = `${voice} hazırlanıyor…`;
     const started = performance.now();
-    const raw = await engine.synthesize(text, voice, { tempo: Number(tempo.value) });
+    const samples = await engine.synthesize(text, voice, { tempo: Number(tempo.value) });
     const seconds = (performance.now() - started) / 1000;
-    const samples = UD.trimSilence(raw, engine.sampleRate);
 
     const buffer = context.createBuffer(1, samples.length, engine.sampleRate);
     buffer.copyToChannel(samples, 0);

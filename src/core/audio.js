@@ -20,20 +20,27 @@
 
   // Model, hız ne olursa olsun cümlenin başına ve sonuna toplam bu kadar sessizlik koyar.
   const EDGE_SILENCE = 0.9;
-  // Bundan kısa konuşma sıkıştırılınca heceler yutulur.
+  // Bundan kısa konuşma modelde sıkıştırılınca heceler yutulur.
   const MIN_SPEECH = 0.6;
+  // Ölçülen sınır (2026-12-30): bunun üstünde model kelime yutuyor.
+  const MODEL_MAX_TEMPO = 1.35;
 
   /** Modelin verdiği toplam sürenin konuşmaya düşen bölümü (sn). */
   UD.speechDuration = (total) => total - Math.min(EDGE_SILENCE, total * 0.6);
 
   /**
-   * Konuşmayı `tempo` kat hızlandırmak için modele verilecek hız çarpanı.
-   * Tempo doğrudan verilirse sessizlik kısalmaz, bütün sıkışma konuşmaya biner ve kelimeler yutulur.
+   * Tempoyu ikiye böler: modele verilecek hız çarpanı ve sonradan uygulanacak hızlandırma.
+   * Tempo modele doğrudan verilirse uçlardaki sessizlik kısalmaz, bütün sıkışma konuşmaya
+   * biner ve kelimeler yutulur.
+   * @param {number} total tempo 1 iken modelin verdiği toplam süre
    */
-  UD.modelSpeed = (total, tempo) => {
+  UD.splitTempo = (total, tempo) => {
     const speech = UD.speechDuration(total);
-    const target = Math.max(speech / tempo, Math.min(speech, MIN_SPEECH));
-    return total / (total - speech + target);
+    const target = Math.max(speech / Math.min(tempo, MODEL_MAX_TEMPO), Math.min(speech, MIN_SPEECH));
+    return {
+      speed: total / (total - speech + target),
+      stretch: Math.max(1, (tempo * target) / speech),
+    };
   };
 
   // chrome.runtime mesajları ArrayBuffer taşımaz; ses 16 bit base64 olarak gider.

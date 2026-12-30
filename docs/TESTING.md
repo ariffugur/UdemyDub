@@ -15,7 +15,7 @@ Ses deneme sayfasında, kulaklıkla:
 - [ ] `ç ğ ı ö ş ü` doğru
 - [ ] Sayılar ve sürüm numaraları doğru (`Python 3.12`)
 - [ ] İngilizce terimler anlaşılır (`API`, `deploy`, `framework`)
-- [ ] 1,35 tempoda hâlâ doğal
+- [ ] 1,5 ve 1,9 tempoda anlaşılır; ses incelmiyor, titreme veya yankı yok
 
 ## Temel
 - [ ] Dublaj düğmesi görünüyor
@@ -29,7 +29,7 @@ Ses deneme sayfasında, kulaklıkla:
 - [ ] 10 sn geri: hemen çalıyor
 - [ ] Uzak bir noktaya sarma: kısa bekleme, sonra eşzamanlı
 - [ ] Hızlı arka arkaya sarma: üst üste ses yok
-- [ ] 1.25x, 1.5x ve 2x video hızı: hiçbir cümle yarım kalmıyor
+- [ ] 1.25x, 1.5x ve 2x video hızı: ses videoyla hızlanıyor, hiçbir cümle yarım kalmıyor
 - [ ] Uzun cümlede video bekliyor ve kendiliğinden sürüyor
 - [ ] Bekletme sırasında kullanıcı duraklatırsa video kendiliğinden başlamıyor
 - [ ] 10 dakika kesintisiz: tampon boşalmıyor, bellek sürekli artmıyor

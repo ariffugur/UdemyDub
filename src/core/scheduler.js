@@ -2,8 +2,11 @@
 (() => {
   const UD = (globalThis.UD ??= {});
 
-  /** Ölçülen sınır (2026-12-30): bunun üstünde ses modeli kelime yutuyor. */
-  UD.MAX_TEMPO = 1.35;
+  /** Toplam tempo sınırı; bunun üstünde video cümleyi bekler. */
+  UD.MAX_TEMPO = 1.9;
+
+  // Tek kelimelik cümle bundan kısa olunca anlaşılmıyor (sn, ölçüldü).
+  const MIN_DURATION = 0.35;
 
   /**
    * Cümlenin temposunu ve gerekirse videonun ne kadar bekleyeceğini hesaplar.
@@ -11,8 +14,7 @@
    * @param {number} input.start cümlenin videodaki başlangıcı
    * @param {number} input.nextStart sonraki cümlenin başlangıcı (yoksa Infinity)
    * @param {number} input.naturalDuration tempo 1 iken konuşmanın süresi
-   * @param {number} [input.playbackRate] video hızı
-   * @param {number} [input.speed] seçilen konuşma hızı; video hızıyla çarpılır
+   * @param {number} [input.playbackRate] video hızı; temel tempo budur
    * @param {number} [input.maxBoost] cümle sığmazsa tempoya en fazla bu kat eklenir
    * @param {number} [input.maxTempo] toplam sınır
    * @param {number} [input.gap] cümleler arasındaki en kısa sessizlik
@@ -22,14 +24,13 @@
     nextStart,
     naturalDuration,
     playbackRate = 1,
-    speed = 1,
     maxBoost = 1.25,
     maxTempo = UD.MAX_TEMPO,
     gap = 0.1,
   }) => {
     const available = Math.max(0, (nextStart - start) / playbackRate - gap);
-    const base = speed * Math.max(1, playbackRate); // Yavaş videoda ses yavaşlamaz.
-    const limit = Math.min(maxTempo, base * maxBoost);
+    const base = Math.max(1, playbackRate); // Yavaş videoda ses yavaşlamaz.
+    const limit = Math.min(maxTempo, base * maxBoost, Math.max(1, naturalDuration / MIN_DURATION));
     const tempo = Math.min(limit, Math.max(base, naturalDuration / available));
     const duration = naturalDuration / tempo;
     return { tempo, duration, hold: Math.max(0, duration - available) };

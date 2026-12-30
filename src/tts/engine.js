@@ -1,5 +1,5 @@
 // Supertonic 3 sarmalayıcısı. Yalnızca eklenti sayfalarında çalışır (ES modülü).
-// Sayfa önce src/core/audio.js dosyasını yüklemiş olmalıdır.
+// Sayfa önce src/core/audio.js ve stretch.js dosyalarını yüklemiş olmalıdır.
 import * as ort from '../../vendor/ort/ort.webgpu.min.mjs';
 import { loadTextToSpeech, loadVoiceStyle } from '../../vendor/supertonic/helper.js';
 
@@ -60,13 +60,17 @@ export async function createEngine(onProgress = () => {}) {
     predictDuration: (text, voice) =>
       enqueue(async () => UD.speechDuration(await totalDuration(text, await getStyle(voice)))),
 
-    /** @returns {Promise<Float32Array>} tek kanallı ses */
+    /**
+     * Uçları kırpılmış, istenen tempoya getirilmiş tek kanallı ses üretir.
+     * @returns {Promise<Float32Array>}
+     */
     synthesize: (text, voice, { tempo = 1, steps = 8 } = {}) =>
       enqueue(async () => {
         const style = await getStyle(voice);
-        const speed = BASE_SPEED * UD.modelSpeed(await totalDuration(text, style), tempo);
-        const { wav, duration } = await tts.call(text, LANG, style, steps, speed);
-        return Float32Array.from(wav.slice(0, Math.floor(tts.sampleRate * duration[0])));
+        const { speed, stretch } = UD.splitTempo(await totalDuration(text, style), tempo);
+        const { wav, duration } = await tts.call(text, LANG, style, steps, BASE_SPEED * speed);
+        const raw = Float32Array.from(wav.slice(0, Math.floor(tts.sampleRate * duration[0])));
+        return UD.stretch(UD.trimSilence(raw, tts.sampleRate), tts.sampleRate, stretch);
       }),
   };
 }

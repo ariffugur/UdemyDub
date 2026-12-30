@@ -21,7 +21,7 @@ const handlers = {
     const samples = await engine.synthesize(text, voice, { tempo });
     return {
       sampleRate: engine.sampleRate,
-      pcm: UD.encodePcm16(UD.trimSilence(samples, engine.sampleRate)),
+      pcm: UD.encodePcm16(samples),
     };
   },
 };

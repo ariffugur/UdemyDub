@@ -78,7 +78,7 @@
   });
 
   const loadSettings = async () => {
-    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'speed']));
+    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number']));
     dub?.setSettings(settings);
   };
   chrome.storage.onChanged.addListener(loadSettings);
