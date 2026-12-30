@@ -4,6 +4,8 @@ Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağl
 
 > Bu proje Udemy ile bağlantılı değildir; Udemy tarafından desteklenmez veya onaylanmaz. "Udemy", sahibinin ticari markasıdır.
 
+![Eklenti popup'ı, açık ve koyu tema](docs/popup.png)
+
 ## Ne yapar?
 
 - Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı Türkçeye çevirir.
