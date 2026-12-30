@@ -32,3 +32,12 @@ test('etiketleri ve boş satırları temizler', () => {
 test('sürüm numarasındaki nokta cümleyi bölmez', () => {
   assert.equal(mergeCues([cue(0, 1, 'Install Python 3.12 now')])[0].text, 'Install Python 3.12 now');
 });
+
+test('ses betimlemesi, nota işareti ve konuşmacı çizgisi okunmaz', () => {
+  const texts = ['[Music]', '♪ ♪', '- Yes.', '>> Hello.', 'Use arr[0] here.', '-5 degrees.'];
+  const cues = texts.map((text, i) => ({ start: i * 5, end: i * 5 + 1, text }));
+  assert.deepEqual(
+    globalThis.UD.mergeCues(cues).map((segment) => segment.text),
+    ['Yes.', 'Hello.', 'Use arr[0] here.', '-5 degrees.']
+  );
+});

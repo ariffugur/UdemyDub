@@ -1,5 +1,6 @@
-// Modeli yüklü tutar, sayfadan gelen ses isteklerini işler.
+// Modelleri yüklü tutar, sayfadan gelen ses ve çeviri isteklerini işler.
 let enginePromise = null;
+let translatorPromise = null;
 
 const getEngine = () =>
   (enginePromise ??= import('./engine.js')
@@ -9,7 +10,17 @@ const getEngine = () =>
       throw error;
     }));
 
+const getTranslator = () =>
+  (translatorPromise ??= import('./bergamot.js')
+    .then(({ createTranslator }) => createTranslator())
+    .catch((error) => {
+      translatorPromise = null;
+      throw error;
+    }));
+
 const handlers = {
+  translate: async ({ texts }) => ({ texts: await (await getTranslator()).translate(texts) }),
+
   load: async () => ({ backend: (await getEngine()).backend }),
 
   predict: async ({ text, voice }) => ({

@@ -18,7 +18,7 @@
     /** Ders değişince çağrılır; önceki dersin dosyaları artık seçilmez. */
     lectureChanged: () => (since = performance.now() - CHANGE_MARGIN),
 
-    current: (lang) => UD.pickCaption(files, { since, lang }),
+    current: (langs) => UD.pickCaption(files, { since, langs }),
 
     /** Adres imza taşıyabilir; hata iletisine ve konsola yazılmaz. */
     load: async (file) => {

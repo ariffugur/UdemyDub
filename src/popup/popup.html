@@ -10,6 +10,7 @@
       fieldset { border: 0; padding: 0; margin: 0 0 14px; }
       legend { font-weight: 600; margin-bottom: 4px; }
       .row { display: flex; gap: 14px; }
+      select { font: inherit; width: 100%; padding: 4px; }
     </style>
   </head>
   <body>
@@ -31,6 +32,15 @@
           <label><input type="radio" name="number" value="4" /> 4</label>
           <label><input type="radio" name="number" value="5" /> 5</label>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend><label for="topic">Terim sözlüğü</label></legend>
+        <select id="topic" name="topic">
+          <option value="auto">Otomatik (kurs adından)</option>
+          <option value="general">Genel</option>
+          <option value="guitar">Gitar</option>
+          <option value="software">Yazılım</option>
+        </select>
       </fieldset>
     </form>
     <script src="../core/settings.js"></script>

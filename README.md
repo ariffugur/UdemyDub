@@ -2,7 +2,7 @@
 
 Udemy altyazılarını Türkçeye çevirip doğal bir kadın veya erkek sesiyle, videoyla eşzamanlı okuyan eklenti. Ücretsizdir ve cihazda çalışır. Chromium tabanlı masaüstü tarayıcılar içindir.
 
-Faz 0 tamamlandı; sırada Faz 1 var. Ses deneme sayfası ve Udemy tanılama raporu hazır, dublaj henüz yok.
+Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı cihazda çevirir. Güncel durum: çeviri (Faz 2) deneniyor.
 
 ## Kurulum
 
@@ -13,18 +13,17 @@ npm install
 npm run setup
 ```
 
-İkinci komut ses modelini indirir; birkaç yüz MB yer kaplar ve bir kez yapılır.
+İkinci komut ses ve çeviri modellerini indirir; birkaç yüz MB yer kaplar ve bir kez yapılır.
 
 Sonra `chrome://extensions` (Edge'de `edge://extensions`) > **Geliştirici modu** > **Paketlenmemiş öğe yükle** > bu klasörü seç.
 
-## Faz 0
+## Kullanım
 
-1. Eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç. Sesleri dinle, hız sonucunu not et.
-2. Udemy'de bir ders aç, altyazıyı etkinleştir, videoyu en az 5 saniye oynat.
-3. F12 > Console bölümünde `[UD]` ile başlayan raporu kopyala.
-4. VS Code'da Claude Code'u aç, `/faz 0` yaz; raporu, beğendiğin sesleri ve hız sonucunu yapıştır.
+1. Udemy'de bir ders aç, Türkçe veya İngilizce altyazıyı etkinleştir.
+2. Oynatıcının üzerindeki **Dublaj** düğmesine bas.
+3. Sesi ve terim sözlüğünü (Otomatik, Genel, Gitar, Yazılım) eklenti simgesinden seç.
 
-Sonraki fazlarda `/faz 1`, `/faz 2` diye ilerle.
+Sesleri ve çeviriyi denemek için eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç.
 
 ## Belgeler
 

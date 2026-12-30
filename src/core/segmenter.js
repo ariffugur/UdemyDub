@@ -5,8 +5,14 @@
   const DEFAULTS = { maxGap: 1.5, maxChars: 220 };
   const SENTENCE_END = /[.?!…]["'”’)\]]*$/;
 
+  // Biçim etiketi, ses betimlemesi ([Music], ♪) ve konuşmacı işareti (-, >>) okunmaz.
   const clean = (text) =>
-    text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    text
+      .replace(/<[^>]*>/g, '')
+      .replace(/♪|(?<!\S)\[[^\]]*\](?!\S)/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^(?:>>|[-–—](?=\s))\s*/, '');
 
   /**
    * @param {{start: number, end: number, text: string}[]} cues

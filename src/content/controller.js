@@ -4,6 +4,8 @@
 
   const TICK = 25; // ms
   const AHEAD = 40; // Önden üretilen süre (sn); en az 30 olmalı.
+  const TRANSLATE_AHEAD = 120; // Çeviri, ses üretiminden bu kadar ileride tutulur (sn).
+  const TRANSLATE_BATCH = 6; // Tek seferde çevrilen cümle.
   const MIN_READY = 2; // Başlangıçta hazır olması gereken cümle.
   const LOOKAHEAD = 0.5; // Ses bu kadar önceden AudioContext'e verilir.
   const HOLD_LEAD = 0.3; // Bekletme payı: video, pause() sonrası biraz daha ilerleyebilir.
@@ -19,11 +21,12 @@
    * @param {HTMLVideoElement} input.video
    * @param {{start: number, end: number, text: string}[]} input.segments
    * @param {object} input.settings
+   * @param {(texts: string[]) => Promise<string[]>} [input.translate] altyazı Türkçe değilse
    * @param {(text: string) => void} input.onStatus
    * @param {(error?: Error) => void} input.onStop
    */
-  UD.createDub = ({ video, segments: source, settings, onStatus, onStop }) => {
-    const segments = source.map((segment) => ({ ...segment, ready: false, buffer: null, tempo: 1 }));
+  UD.createDub = ({ video, segments: source, settings, translate, onStatus, onStop }) => {
+    const segments = source.map((segment) => ({ ...segment, ready: false, buffer: null, tempo: 1, turkish: translate ? null : segment.text }));
     const player = UD.createPlayer();
     const ducker = UD.createDucker(video);
     const abort = new AbortController();
@@ -32,6 +35,8 @@
     let playbackRate = video.playbackRate || 1; // Üretimin dayandığı video hızı.
     let revision = 0; // Ses veya video hızı değişince artar; eski üretimler elenir.
     let generating = false;
+    let translating = false;
+    let translationRound = 0; // Konu değişince artar; eski çeviriler elenir.
     let cursor = UD.segmentAt(segments, video.currentTime); // Sıradaki cümle.
     let joining = true; // Sarma sonrası: cümleye ortasından girilebilir.
     let current = null; // Çalan cümle.
@@ -51,8 +56,9 @@
       const started = revision;
       const stale = () => stopped || started !== revision;
       const voice = UD.voiceId(settings);
+      const text = UD.speakable(segment.turkish);
 
-      const naturalDuration = await UD.tts.predict(segment.text, voice);
+      const naturalDuration = await UD.tts.predict(text, voice);
       if (stale()) return;
       const { tempo, duration } = UD.planSegment({
         start: segment.start,
@@ -60,12 +66,33 @@
         naturalDuration,
         playbackRate,
       });
-      const { samples, sampleRate } = await UD.tts.synthesize(segment.text, voice, tempo);
+      const { samples, sampleRate } = await UD.tts.synthesize(text, voice, tempo);
       if (stale()) return;
       segment.buffer = samples.length ? player.createBuffer(samples, sampleRate) : null;
       segment.tempo = tempo;
       segment.planned = duration;
       segment.ready = true;
+    };
+
+    const translateAhead = () => {
+      if (!translate || translating) return;
+      const horizon = video.currentTime + TRANSLATE_AHEAD * playbackRate;
+      const batch = segments
+        .slice(cursor)
+        .filter((segment, i) => !segment.turkish && (segment.start <= horizon || i < MIN_READY))
+        .slice(0, TRANSLATE_BATCH);
+      if (!batch.length) return;
+      const round = translationRound;
+      translating = true;
+      translate(batch.map((segment) => segment.text))
+        .then((texts) => {
+          if (stopped || round !== translationRound) return;
+          batch.forEach((segment, i) => (segment.turkish = texts[i]));
+        })
+        .catch((error) => {
+          if (!stopped) fail(error);
+        })
+        .finally(() => (translating = false));
     };
 
     // Üretim tek sırada yürür; her seferinde konuma en yakın eksik cümle seçilir.
@@ -74,6 +101,7 @@
       const horizon = video.currentTime + AHEAD * playbackRate;
       const index = segments.findIndex((segment, i) => i >= cursor && !segment.ready);
       if (index < 0 || (segments[index].start > horizon && index >= cursor + MIN_READY)) return;
+      if (!segments[index].turkish) return; // Çevirisi bekleniyor.
       generating = true;
       generate(index)
         .catch((error) => {
@@ -171,6 +199,7 @@
       // Başlayan cümleyi yalnızca kullanıcının duraklatması bekletir; video takılırsa ses sürer.
       player.setRunning(Boolean(hold) || !video.paused || video.ended);
       if (video.seeking) return;
+      translateAhead();
       pump();
 
       const now = player.now();
@@ -311,6 +340,13 @@
         const changed = UD.voiceId(next) !== UD.voiceId(settings);
         settings = next;
         if (changed) regenerate();
+      },
+      /** Terim sözlüğü değişince çalınmamış cümleler yeniden çevrilir. */
+      retranslate: () => {
+        if (!translate) return;
+        translationRound++;
+        for (const segment of segments) segment.turkish = null;
+        regenerate();
       },
     };
   };

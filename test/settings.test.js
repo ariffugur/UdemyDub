@@ -17,5 +17,14 @@ test('bozuk değerleri düzeltir', () => {
 });
 
 test('eskiden kaydedilmiş konuşma hızı yok sayılır', () => {
-  assert.deepEqual(normalizeSettings({ gender: 'male', number: 2, speed: 1.3 }), { gender: 'male', number: 2 });
+  assert.deepEqual(normalizeSettings({ gender: 'male', number: 2, speed: 1.3 }), {
+    gender: 'male',
+    number: 2,
+    topic: 'auto',
+  });
+});
+
+test('konu seçimi saklanır, bilinmeyen değer otomatiğe döner', () => {
+  assert.equal(normalizeSettings({ topic: 'guitar' }).topic, 'guitar');
+  assert.equal(normalizeSettings({ topic: 'constructor' }).topic, 'auto');
 });

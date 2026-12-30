@@ -1,6 +1,7 @@
 node_modules/
 assets/
 vendor/ort/
+vendor/bergamot/
 *.zip
 *.crx
 *.pem

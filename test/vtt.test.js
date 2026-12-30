@@ -20,15 +20,18 @@ test('dil kodu yoksa dil boş kalır', () => {
   assert.equal(captionFromUrl('https://a.udemycdn.com/1/x.vtt').lang, null);
 });
 
-test('yalnızca bu dersin dosyasını, önce istenen dilde seçer', () => {
+test('yalnızca bu dersin dosyasını, dil sırasına göre seçer', () => {
   const files = [
     { url: 'eski', lang: 'tr', time: 10 },
     { url: 'tr', lang: 'tr', time: 110 },
     { url: 'en', lang: 'en', time: 120 },
   ];
-  assert.equal(pickCaption(files, { since: 100, lang: 'tr' }).url, 'tr');
-  assert.equal(pickCaption(files.slice(2), { since: 100, lang: 'tr' }).url, 'en');
-  assert.equal(pickCaption(files.slice(0, 1), { since: 100, lang: 'tr' }), null);
+  const langs = ['tr', 'en'];
+  const german = { url: 'de', lang: 'de', time: 130 };
+  assert.equal(pickCaption([...files, german], { since: 100, langs }).url, 'tr');
+  assert.equal(pickCaption([files[2], german], { since: 100, langs }).url, 'en');
+  assert.equal(pickCaption([german], { since: 100, langs }).url, 'de');
+  assert.equal(pickCaption(files.slice(0, 1), { since: 100, langs }), null);
 });
 
 test('vtt dosyasını ayrıştırır', () => {

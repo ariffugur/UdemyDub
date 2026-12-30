@@ -1,7 +1,7 @@
 // Denetleyiciyi sahte video, saat ve ses motoruyla dener: başlayan cümle ne zaman susar?
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const name of ['core/settings', 'core/scheduler', 'content/controller']) require(`../src/${name}.js`);
+for (const name of ['core/settings', 'core/suffix', 'core/glossary', 'core/scheduler', 'content/controller']) require(`../src/${name}.js`);
 const { UD } = globalThis;
 
 const STEP = 0.025;
@@ -26,7 +26,7 @@ class FakeVideo extends EventTarget {
   }
 }
 
-async function setup(t, { natural = 3 } = {}) {
+async function setup(t, { natural = 3, translate } = {}) {
   t.mock.timers.enable({ apis: ['setInterval'] });
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'warn', () => {});
@@ -34,6 +34,7 @@ async function setup(t, { natural = 3 } = {}) {
   const video = new FakeVideo();
   const sounds = [];
   const requests = [];
+  const stops = [];
   const clock = { time: 0, running: true };
 
   UD.createPlayer = () => ({
@@ -63,8 +64,9 @@ async function setup(t, { natural = 3 } = {}) {
     video,
     segments,
     settings: UD.normalizeSettings(),
+    translate,
     onStatus() {},
-    onStop() {},
+    onStop: (error) => stops.push(error),
   });
   t.after(() => dub.stop());
 
@@ -79,7 +81,7 @@ async function setup(t, { natural = 3 } = {}) {
   // Başlamış cümleler; başlamadan iptal edilenler sayılmaz.
   const started = () => sounds.filter((s) => clock.time > s.when && (s.stoppedAt ?? Infinity) > s.when);
   const cut = () => started().filter((s) => s.stoppedAt !== null && s.stoppedAt < s.end - 1e-6);
-  return { video, clock, dub, run, started, cut, requests, sounds };
+  return { video, clock, dub, run, started, cut, requests, sounds, stops };
 }
 
 test('sığmayan cümleler kesilmez, üst üste binmez; video bekler', async (t) => {
@@ -157,4 +159,58 @@ test('duraklatma sesi dondurur, sarma ve kapatma susturur', async (t) => {
   await run(1);
   dub.stop();
   assert.equal(cut().length, 2);
+});
+
+test('çeviri sesin önünde gider, yalnızca Türkçe metin okunur', async (t) => {
+  const batches = [];
+  const translate = async (texts) => {
+    batches.push(texts);
+    return texts.map((text) => `Çeviri ${text}`);
+  };
+  const { run, requests, started, cut } = await setup(t, { translate });
+  await run(6);
+  assert.ok(started().length >= 2);
+  assert.equal(cut().length, 0);
+  assert.ok(requests.every((request) => request.text.startsWith('Çeviri ')));
+  const translated = batches.flat();
+  assert.equal(new Set(translated).size, translated.length, 'cümle iki kez çevrilmemeli');
+  assert.ok(translated.length >= requests.length);
+});
+
+test('yavaş çeviride video bekler, İngilizce okunmaz', async (t) => {
+  let release;
+  const translate = (texts) =>
+    new Promise((resolve) => (release = () => resolve(texts.map((text) => `Çeviri ${text}`))));
+  const { run, requests, video, started } = await setup(t, { translate });
+  await run(2);
+  assert.equal(requests.length, 0);
+  assert.equal(video.paused, true);
+  release();
+  await run(3);
+  assert.ok(started().length >= 1);
+});
+
+test('çeviri hatası dublajı nedeniyle durdurur', async (t) => {
+  const translate = async () => {
+    throw new Error('Çeviri bozuldu');
+  };
+  t.mock.method(console, 'error', () => {});
+  const { run, stops, requests } = await setup(t, { translate });
+  await run(0.5);
+  assert.equal(stops[0]?.message, 'Çeviri bozuldu');
+  assert.equal(requests.length, 0);
+});
+
+test('konu değişince çalan cümle biter, sonrakiler yeniden çevrilir', async (t) => {
+  let label = 'A';
+  const translate = async (texts) => texts.map((text) => `${label}${text}`);
+  const { dub, run, requests, cut } = await setup(t, { translate });
+  await run(2);
+  const before = requests.length;
+  label = 'B';
+  dub.retranslate();
+  await run(4);
+  assert.equal(cut().length, 0);
+  assert.ok(requests.length > before);
+  assert.ok(requests.slice(before).every((request) => request.text.startsWith('B')));
 });

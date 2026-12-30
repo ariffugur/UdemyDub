@@ -17,6 +17,19 @@ Ses deneme sayfasında, kulaklıkla:
 - [ ] İngilizce terimler anlaşılır (`API`, `deploy`, `framework`)
 - [ ] 1,5 ve 1,9 tempoda anlaşılır; ses incelmiyor, titreme veya yankı yok
 
+## Çeviri (Faz 2)
+Ses deneme sayfasındaki çeviri bölümünde:
+- [ ] "Motor" satırı kullanılan motoru gösteriyor (Brave: Bergamot, Chrome: Translator API)
+- [ ] Aynı 25 cümle Chrome'da ve Brave'de çevrildi, sonuçlar karşılaştırıldı
+- [ ] "İşaretsiz çeviriye dönülen" sayısı not edildi
+- [ ] Terimlerin ekleri doğru, "Dinle" ile okunuşları anlaşılır
+
+İngilizce altyazılı bir Udemy dersinde:
+- [ ] Türkçe okunuyor, İngilizce cümle duyulmuyor
+- [ ] Konsoldaki `[UD] Çeviri` satırında motor ve konu doğru
+- [ ] Popup'tan terim sözlüğü değişince sonraki cümleler yeni listeyle geliyor
+- [ ] Türkçe altyazılı derste `[UD] Çeviri` satırı yok
+
 ## Temel
 - [ ] Dublaj düğmesi görünüyor
 - [ ] Başlatınca video, ses hazır olana kadar bekliyor; ikisi birlikte başlıyor
@@ -42,7 +55,8 @@ Ses deneme sayfasında, kulaklıkla:
 ## Hata durumları
 - [ ] Altyazısız ders: anlaşılır mesaj
 - [ ] Model dosyaları eksik: kurulum yönergesi
-- [ ] Çeviri API'si yok: anlaşılır mesaj
+- [ ] Çeviri başlatılamıyor (`assets/bergamot` eksik): anlaşılır mesaj, İngilizce okunmuyor
+- [ ] Türkçe ve İngilizce dışında altyazı: anlaşılır mesaj
 
 ## Tarayıcılar
 

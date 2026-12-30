@@ -57,8 +57,10 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Altyazı kaynağı | `src/content/captions.js` | `.vtt` adresini yakalar ve dosyayı ister |
 | Altyazı ayrıştırıcı | `src/core/vtt.js` | Dosya seçimi, dil kodu, `{start, end, text}` listesi |
 | Cümle birleştirici | `src/core/segmenter.js` | Bölünmüş altyazılardan tam cümle kurar |
-| Terim sözlüğü | `src/core/glossary.js` | Terimlerin çevirisini ve okunuşunu düzeltir |
-| Çevirmen | `src/content/translator.js` | Translator API veya Bergamot, önbellek |
+| Terim sözlüğü | `src/core/glossary.js` | Terim listeleri, konu tahmini, okunuş listesi |
+| Terim koruma | `src/core/terms.js`, `src/core/suffix.js` | Terimi işarete çevirir, denetler, Türkçe ekiyle geri koyar |
+| Çeviri akışı | `src/core/translation.js` | İşaretsiz yeniden çeviri, önbellek |
+| Çevirmen | `src/content/translator.js`, `src/tts/bergamot.js` | Motor seçimi: Translator API veya Bergamot |
 | Zamanlayıcı | `src/core/scheduler.js` | Tempo, bekletme ve tampon kararı |
 | Ses hazırlığı | `src/core/audio.js` | Sessizliği kırpar, tempoyu model ile hızlandırma arasında böler |
 | Hızlandırma | `src/core/stretch.js` | Perdeyi koruyarak kısaltır (WSOLA) |
@@ -84,12 +86,20 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 ### G2. Cümle birleştirme
 - Parçalar `.`, `?`, `!`, `…` görülene kadar birleştirilir.
 - 1,5 saniyeden uzun boşlukta veya 220 karakter sınırında bölünür.
+- `[Music]`, `♪` ve baştaki konuşmacı işareti okunmaz.
 - Noktalama içermeyen otomatik altyazılarda da çalışır.
 
 ### G3. Çeviri
 - Ses tamponundan daha ilerisi çevrilmiş olur.
 - Aynı cümle aynı oturumda ikinci kez çevrilmez.
 - Translator API varsa o, yoksa yerel Bergamot kullanılır. Bergamot modeli kurulumda iner.
+- Motor yalnızca `src/content/translator.js` içinde seçilir ve değiştirilebilir.
+- Türkçe altyazı varsa çeviri yapılmaz. Kaynak dil İngilizcedir; başka dilde neden söylenir.
+- Komut, kod ve dosya adları her konuda çevrilmez.
+- Terim listeleri: genel, gitar, yazılım. Konu kurs adından tahmin edilir; emin olunamazsa yalnızca genel liste kullanılır. Popup'tan elle seçilebilir.
+- Hem isim hem eylem olan terim (`pick`, `commit`, `loop`) yalnızca önündeki kelime isim olduğunu gösteriyorsa korunur.
+- Çeviriden sonra her işaretin bir kez ve tanınan bir ekle geçtiği denetlenir. Geçmiyorsa cümle işaretsiz yeniden çevrilir; işaret hiçbir zaman okunmaz.
+- Çevirinin başındaki fazladan çizgi silinir.
 - Çeviri yapılamıyorsa neden söylenir; yabancı metin Türkçe sesle okunmaz.
 
 ### G4. Gecikmesiz oynatma
@@ -113,7 +123,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Model, cümlenin başına ve sonuna hızdan bağımsız sessizlik koyar. Tempo modele doğrudan değil, `UD.splitTempo` ile yalnızca konuşmaya düşecek biçimde verilir.
 - Tempo bütünüyle çalmadan önce, üretim aşamasında uygulanır. Oynatıcı ve zamanlama hazır sesin gerçek süresini kullanır; `playbackRate` ile hızlandırma yapılmaz.
 - Video hızı değişince çalan cümle eski temposuyla biter, çalınmamış cümleler yeni tempoyla yeniden üretilir.
-- Teknik terimler için okunuş düzeltmesi yapılabilir (ör. `API` > `ey pi ay`).
+- İngilizce kalan terimlerin okunuş listesi vardır (ör. `API` > `ey pi ay`); yalnızca sesi etkiler.
 
 ### G6. Ses seçimi
 - Popup'ta önce **Kadın / Erkek**, sonra 1-5 arası ses seçilir. Her sesin "Dinle" düğmesi vardır (Faz 3).
@@ -135,7 +145,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Ses numarası | 1 |
 | Orijinal ses düzeyi | %15 |
 | Üretim adımı | 8 |
-| Terim sözlüğü | Boş |
+| Terim sözlüğü | Otomatik (kurs adından) |
 
 ## İlk sürümün kabul ölçütleri
 
@@ -157,7 +167,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Bilgisayar gerçek zamandan yavaş üretebilir | Faz 0'da ölç; adımı düşür veya dersi önceden hazırla |
 | `.vtt` isteğini CORS engelleyebilir | Önce izinsiz dene; olmazsa `udemycdn.com` iznini sor |
 | Diğer Chromium tarayıcılarında çeviri API'si olmayabilir | Özellik denetimi; Faz 2'de Bergamot |
-| Bergamot İngilizce > Türkçe modeli Brave'de çalışmayabilir | Faz 2 küçük bir denemeyle başlar |
+| Bergamot çevirisi orta kalitede: deyimler, sen/siz karışması | Chrome'daki Translator API ile karşılaştır; motor değiştirilebilir |
 | 1,35 üstünde sonradan hızlandırılan ses yapay duyulabilir | Udemy'de dinle; beğenilmezse `UD.MAX_TEMPO` düşürülür |
 | Supertonic arşivlendi, güncelleme almıyor | Kod `vendor/` içinde, model sürümü sabit ve yerel |
 
@@ -165,3 +175,4 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 
 - Supertonic kodu MIT, model OpenRAIL-M (kullanım kısıtları içerir). Eklenti dağıtılacaksa model lisansı ayrıca incelenmeli.
 - ONNX Runtime Web: MIT.
+- Bergamot çeviri motoru: MPL-2.0.

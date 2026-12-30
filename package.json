@@ -2,12 +2,15 @@
   "name": "udemy-dublaj",
   "version": "0.3.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "setup": "node tools/setup.mjs",
     "test": "node --test"
   },
   "devDependencies": {
+    "@browsermt/bergamot-translator": "0.4.9",
     "onnxruntime-web": "1.31.1"
   }
 }

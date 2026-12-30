@@ -45,7 +45,7 @@ playButton.addEventListener('click', async () => {
 
     status.textContent = `${voice} hazırlanıyor…`;
     const started = performance.now();
-    const samples = await engine.synthesize(text, voice, { tempo: Number(tempo.value) });
+    const samples = await engine.synthesize(UD.speakable(text), voice, { tempo: Number(tempo.value) });
     const seconds = (performance.now() - started) / 1000;
 
     const buffer = context.createBuffer(1, samples.length, engine.sampleRate);
@@ -68,5 +68,67 @@ playButton.addEventListener('click', async () => {
     status.textContent = `Ses üretilemedi. "npm install" ve "npm run setup" çalıştırıldı mı?\n${error.message}`;
   } finally {
     playButton.disabled = false;
+  }
+});
+
+// Çeviri denemesi: derste kullanılan motor ve sözlükle aynı yolu izler.
+const cell = (...content) => {
+  const element = document.createElement('td');
+  element.append(...content);
+  return element;
+};
+
+const listenButton = (text) => {
+  const button = document.createElement('button');
+  button.textContent = 'Dinle';
+  button.addEventListener('click', () => {
+    $('text').value = text;
+    playButton.click();
+  });
+  return button;
+};
+
+$('translate').addEventListener('click', async () => {
+  const button = $('translate');
+  const report = $('translateStatus');
+  const lines = $('english').value.split('\n').map((line) => line.trim()).filter(Boolean);
+  if (!lines.length) return (report.textContent = 'Önce İngilizce bir cümle yaz.');
+
+  button.disabled = true;
+  report.textContent = 'Çeviri modeli yükleniyor…';
+  try {
+    const translation = await UD.openTranslation((text) => (report.textContent = text));
+    const before = await translation.plain(lines);
+    const started = performance.now();
+    const after = await translation.run(lines, $('topic').value);
+    const ms = performance.now() - started;
+
+    $('translations').tBodies[0].replaceChildren(
+      ...lines.map((line, i) => {
+        const row = document.createElement('tr');
+        const last = cell(after[i].text, ' ', listenButton(after[i].text));
+        if (after[i].fallback) {
+          const note = document.createElement('div');
+          note.className = 'note';
+          note.textContent = 'İşaret bozuldu, sözlüksüz çevrildi';
+          last.append(note);
+        }
+        row.append(cell(line), cell(before[i]), last);
+        return row;
+      })
+    );
+    $('translations').hidden = false;
+    const count = (test) => after.filter(test).length;
+    report.textContent = [
+      `Motor: ${translation.name}`,
+      `${lines.length} cümle, ${count((item) => item.terms)} tanesinde korunan terim var.`,
+      `İşaretsiz çeviriye dönülen: ${count((item) => item.fallback)}`,
+      `Süre: ${Math.round(ms)} ms (önbellekte olanlar sıfır sürer).`,
+    ].join('\n');
+  } catch (error) {
+    console.error('[UD]', error);
+    report.textContent = `Çevrilemedi. "npm install" ve "npm run setup" çalıştırıldı mı?\n${error.message}`;
+  } finally {
+    button.disabled = false;
   }
 });

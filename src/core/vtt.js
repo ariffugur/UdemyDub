@@ -12,12 +12,16 @@
   };
 
   /**
-   * Bu derste yüklenen en yeni dosyayı verir; istenen dildeki dosya önceliklidir.
+   * Bu derste yüklenen en yeni dosyayı verir; `langs` öncelik sırasıdır.
    * @param {{url: string, lang: string | null, time: number}[]} files
    */
-  UD.pickCaption = (files, { since, lang }) => {
+  UD.pickCaption = (files, { since, langs }) => {
     const recent = files.filter((file) => file.time >= since).sort((a, b) => b.time - a.time);
-    return recent.find((file) => file.lang === lang) ?? recent[0] ?? null;
+    for (const lang of langs) {
+      const match = recent.find((file) => file.lang === lang);
+      if (match) return match;
+    }
+    return recent[0] ?? null;
   };
 
   const ENTITIES = { amp: '&', lt: '<', gt: '>', nbsp: ' ', quot: '"', '#39': "'", lrm: '', rlm: '' };

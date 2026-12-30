@@ -19,6 +19,7 @@
   UD.tts = {
     load: () => request('load'),
     predict: async (text, voice) => (await request('predict', { text, voice })).duration,
+    translate: async (texts) => (await request('translate', { texts })).texts,
     synthesize: async (text, voice, tempo) => {
       const { pcm, sampleRate } = await request('synthesize', { text, voice, tempo });
       return { samples: UD.decodePcm16(pcm), sampleRate };

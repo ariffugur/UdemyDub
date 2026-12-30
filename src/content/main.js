@@ -2,6 +2,7 @@
 (() => {
   const UD = globalThis.UD;
   const CAPTION_WAIT = 3000; // ms
+  const LANGS = ['tr', 'en']; // Türkçe varsa çeviri yapılmaz.
 
   let settings = UD.normalizeSettings();
   let dub = null;
@@ -16,12 +17,26 @@
   const waitForCaption = async () => {
     const deadline = performance.now() + CAPTION_WAIT;
     let file;
-    while (!(file = UD.captions.current('tr')) && performance.now() < deadline) await sleep(200);
-    if (!file) throw new Error('Altyazı bulunamadı. Oynatıcıdan Türkçe altyazıyı aç, yeniden dene.');
-    if (file.lang !== 'tr') {
-      throw new Error('Yüklenen altyazı Türkçe değil. Oynatıcıdan Türkçe altyazıyı seç.');
+    while (!(file = UD.captions.current(LANGS)) && performance.now() < deadline) await sleep(200);
+    if (!file) throw new Error('Altyazı bulunamadı. Oynatıcıdan altyazıyı aç, yeniden dene.');
+    if (!LANGS.includes(file.lang)) {
+      throw new Error('Bu altyazının dili desteklenmiyor. Oynatıcıdan Türkçe veya İngilizce altyazı seç.');
     }
     return file;
+  };
+
+  const currentTopic = () => UD.normalizeTopic(settings.topic, UD.courseTitle());
+
+  // Türkçe altyazıda null döner.
+  const openTranslate = async (lang) => {
+    if (lang === 'tr') return null;
+    overlay.setStatus('Çeviri hazırlanıyor…');
+    const translation = await UD.openTranslation(overlay.setStatus);
+    console.log(`[UD] Çeviri: ${translation.name}, konu: ${currentTopic()}`);
+    return async (texts) => {
+      const results = await translation.run(texts, currentTopic());
+      return results.map((result) => result.text);
+    };
   };
 
   const turnOff = (message = '') => {
@@ -50,6 +65,8 @@
       const segments = UD.mergeCues(await UD.captions.load(file));
       if (!segments.length) throw new Error('Altyazı dosyası boş.');
       if (cancelled()) return;
+      const translate = await openTranslate(file.lang);
+      if (cancelled()) return;
       overlay.setStatus('Ses modeli yükleniyor…');
       const { backend } = await UD.tts.load();
       if (cancelled()) return;
@@ -60,6 +77,7 @@
         video,
         segments,
         settings,
+        translate,
         onStatus: overlay.setStatus,
         onStop: (error) => {
           if (dub) turnOff(error?.message);
@@ -78,8 +96,10 @@
   });
 
   const loadSettings = async () => {
-    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number']));
+    const topic = currentTopic();
+    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'topic']));
     dub?.setSettings(settings);
+    if (currentTopic() !== topic) dub?.retranslate();
   };
   chrome.storage.onChanged.addListener(loadSettings);
   loadSettings();
