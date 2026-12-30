@@ -63,9 +63,6 @@
     return found.length === 1 ? found[0] : 'general';
   };
 
-  /** Kullanıcının seçimi; "auto" ise başlıktan tahmin. */
-  UD.normalizeTopic = (choice, title) => (choice in UD.GLOSSARIES ? choice : UD.guessTopic(title));
-
   // Yalnızca sese giden metni etkiler; yazılı çeviri değişmez.
   UD.PRONUNCIATIONS = {
     'npm install': 'en pi em instol',

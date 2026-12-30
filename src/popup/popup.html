@@ -3,56 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <title>Udemy Dublaj</title>
-    <style>
-      :root { color-scheme: light dark; }
-      body { font: 14px/1.5 system-ui, sans-serif; width: 260px; margin: 0; padding: 16px; }
-      h1 { font-size: 16px; margin: 0 0 12px; }
-      fieldset { border: 0; padding: 0; margin: 0 0 14px; }
-      legend { font-weight: 600; margin-bottom: 4px; }
-      .row { display: flex; gap: 14px; }
-      select { font: inherit; width: 100%; padding: 4px; }
-      input[type='range'] { width: 100%; }
-      button { font: inherit; padding: 4px 16px; }
-      p { margin: 6px 0 0; }
-      p:empty { display: none; }
-    </style>
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <h1>Udemy Dublaj</h1>
+    <header>
+      <img src="../../icons/logo.svg" alt="" />
+      <div>
+        <h1>Udemy Dublaj</h1>
+        <p id="state" class="state" role="status"></p>
+      </div>
+    </header>
+    <p id="problem" class="problem" role="alert"></p>
     <form id="form">
       <fieldset>
         <legend>Cinsiyet</legend>
-        <div class="row">
-          <label><input type="radio" name="gender" value="female" /> Kadın</label>
-          <label><input type="radio" name="gender" value="male" /> Erkek</label>
+        <div class="seg">
+          <label class="opt"><input type="radio" name="gender" value="female" /><span>Kadın</span></label>
+          <label class="opt"><input type="radio" name="gender" value="male" /><span>Erkek</span></label>
         </div>
       </fieldset>
       <fieldset>
         <legend>Ses</legend>
-        <div class="row">
-          <label><input type="radio" name="number" value="1" /> 1</label>
-          <label><input type="radio" name="number" value="2" /> 2</label>
-          <label><input type="radio" name="number" value="3" /> 3</label>
-          <label><input type="radio" name="number" value="4" /> 4</label>
-          <label><input type="radio" name="number" value="5" /> 5</label>
+        <div class="voices">
+          <label class="opt"><input type="radio" name="number" value="1" /><span>1</span></label>
+          <label class="opt"><input type="radio" name="number" value="2" /><span>2</span></label>
+          <label class="opt"><input type="radio" name="number" value="3" /><span>3</span></label>
+          <label class="opt"><input type="radio" name="number" value="4" /><span>4</span></label>
+          <label class="opt"><input type="radio" name="number" value="5" /><span>5</span></label>
+          <button type="button" id="listen">Dinle</button>
         </div>
+        <p id="listenStatus" class="problem" role="status"></p>
       </fieldset>
-      <fieldset>
-        <button type="button" id="listen">Dinle</button>
-        <p id="listenStatus" role="status"></p>
-      </fieldset>
-      <fieldset>
-        <legend><label for="level">Orijinal ses düzeyi: <output id="levelText" for="level"></output></label></legend>
+      <fieldset class="last">
+        <label class="label" for="level">Orijinal ses düzeyi <output id="levelText" for="level"></output></label>
         <input type="range" id="level" name="level" min="0" max="100" step="5" />
-      </fieldset>
-      <fieldset>
-        <legend><label for="topic">Terim sözlüğü</label></legend>
-        <select id="topic" name="topic">
-          <option value="auto">Otomatik (kurs adından)</option>
-          <option value="general">Genel</option>
-          <option value="guitar">Gitar</option>
-          <option value="software">Yazılım</option>
-        </select>
       </fieldset>
     </form>
     <script src="../core/settings.js"></script>

@@ -27,7 +27,7 @@ Ses deneme sayfasındaki çeviri bölümünde:
 İngilizce altyazılı bir Udemy dersinde:
 - [ ] Türkçe okunuyor, İngilizce cümle duyulmuyor
 - [ ] Konsoldaki `[UD] Çeviri` satırında motor ve konu doğru
-- [ ] Popup'tan terim sözlüğü değişince sonraki cümleler yeni listeyle geliyor
+- [ ] Gitar kursunda konsolda `konu: guitar`, yazılım kursunda `konu: software`, belirsiz başlıkta `konu: general`
 - [ ] Türkçe altyazılı derste `[UD] Çeviri` satırı yok
 
 ## Ses örneği ve ses düzeyi (Faz 3)
@@ -39,6 +39,15 @@ Ses deneme sayfasındaki çeviri bölümünde:
 - [ ] Sürgü %0 ve %100: cümle sırasında hemen etkili; aralarda ses eski düzeyinde
 - [ ] Udemy'nin ses düğmesini değiştir: yeni düzey korunuyor
 - [ ] Popup'ı yeniden aç: sürgü değeri hatırlanmış
+
+## Görünüm (Faz 5)
+- [ ] Araç çubuğunda simge açık ve koyu temada seçiliyor
+- [ ] Popup açık ve koyu temada okunaklı
+- [ ] Popup durumu: ders dışında "Udemy dersi açık değil"; dublajı açıp kapatınca açık popup güncelleniyor
+- [ ] Altyazısı kapalı derste Dublaj'a basınca popup'ta neden yazıyor
+- [ ] Tab, ok tuşları ve Enter ile tüm ayarlar kullanılabiliyor
+- [ ] Ses ve orijinal ses düzeyi önceki değerleriyle geliyor
+- [ ] Udemy üzerindeki düğme normal, sinema ve tam ekranda görünüyor
 
 ## Temel
 - [ ] Dublaj düğmesi görünüyor

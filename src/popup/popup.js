@@ -4,7 +4,7 @@ const listen = document.getElementById('listen');
 const listenStatus = document.getElementById('listenStatus');
 const levelText = document.getElementById('levelText');
 
-const KEYS = ['gender', 'number', 'topic', 'level'];
+const KEYS = ['gender', 'number', 'level'];
 const SAMPLE = 'Merhaba, derslerini bu sesle dinleyeceksin.';
 const HOLD_WAIT = 500; // Ders sekmesinin yanıtı için en uzun bekleme (ms).
 
@@ -12,7 +12,6 @@ const readForm = () =>
   UD.normalizeSettings({
     gender: form.elements.gender.value,
     number: Number(form.elements.number.value),
-    topic: form.elements.topic.value,
     level: Number(form.elements.level.value),
   });
 
@@ -22,7 +21,6 @@ chrome.storage.local.get(KEYS).then((stored) => {
   const settings = UD.normalizeSettings(stored);
   form.elements.gender.value = settings.gender;
   form.elements.number.value = String(settings.number);
-  form.elements.topic.value = settings.topic;
   form.elements.level.value = String(settings.level);
   showLevel();
 });
@@ -33,6 +31,35 @@ const save = () => {
 };
 form.addEventListener('change', save);
 form.elements.level.addEventListener('input', save); // Sürüklerken de hemen etkili olsun.
+
+// Dublaj durumu, açık sekmedeki ders sayfasına sorulur.
+const LABELS = {
+  none: 'Udemy dersi açık değil',
+  off: 'Dublaj kapalı',
+  busy: 'Dublaj hazırlanıyor',
+  on: 'Dublaj açık',
+};
+const stateText = document.getElementById('state');
+const problem = document.getElementById('problem');
+
+const showState = async () => {
+  let reply;
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    reply = await chrome.tabs.sendMessage(tab.id, { type: 'ud-status' });
+  } catch {
+    // Sekmede ders sayfası yoktur.
+  }
+  const { state, message } = reply ?? { state: 'none', message: '' };
+  // Yalnızca değişince yazılır; ekran okuyucu yinelemesin.
+  if (stateText.dataset.state !== state) {
+    stateText.dataset.state = state;
+    stateText.textContent = LABELS[state];
+  }
+  if (problem.textContent !== message) problem.textContent = message;
+};
+showState();
+setInterval(showState, 500);
 
 // Ses örneği. Sırayla: üret, dersi beklet, çal, dersi bırak.
 let context = null;

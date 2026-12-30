@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- 16 ve 32 piksel için: çerçeve çizgisi yok; balonlar 1 birimlik boşlukla ayrılır. -->
+  <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+    <rect width="16" height="16" fill="#fff"/>
+    <rect y="4" width="13" height="11" rx="3.5" fill="#000"/>
+  </mask>
+  <path mask="url(#gap)" fill="#f59e0b" d="M7.5 0h6A2.5 2.5 0 0 1 16 2.5v5a2.5 2.5 0 0 1-1.5 2.3l.5 2.7-3-2.5H7.500A2.500 2.500 0 0 1 5 7.500v-5A2.500 2.500 0 0 1 7.500 0Z"/>
+  <path fill="#0e7490" d="M2.500 5h7A2.500 2.500 0 0 1 12 7.500v4A2.500 2.500 0 0 1 9.500 14H6l-4 2 .5-2A2.500 2.500 0 0 1 0 11.500v-4A2.500 2.500 0 0 1 2.500 5Z"/>
+  <path fill="#fff" d="M2 8h2v3H2zM5 7h2v5H5zM8 8h2v3H8z"/>
+</svg>

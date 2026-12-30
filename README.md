@@ -1,4 +1,4 @@
-# Udemy Dublaj
+# <img src="icons/icon48.png" width="32" height="32" alt=""> Udemy Dublaj
 
 Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağlayan tarayıcı eklentisi (Manifest V3). Ücretsizdir; çeviri ve ses cihazında üretilir. Kişisel kullanım içindir.
 
@@ -10,7 +10,7 @@ Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağl
 - Her cümleyi önceden üretir. Ses hazır değilse video bekler; ses geriden gelmez, cümle atlanmaz.
 - 5 kadın ve 5 erkek sesi sunar. Türkçe cümle okunurken orijinal sesi kısar; düzeyi ayarlanabilir.
 - Video hızını izler ve sesin perdesini bozmadan hızlandırır (en çok 1,9 kat).
-- Genel, gitar ve yazılım terim sözlükleri vardır. Komut, kod ve dosya adlarını çevirmez.
+- Genel, gitar ve yazılım terim sözlükleri vardır; konu kurs başlığından kendiliğinden seçilir. Komut, kod ve dosya adlarını çevirmez.
 - Ses motoru yanıt vermezse onu yeniden kurar; olmazsa dublajı kapatıp orijinal sesle sürdürür.
 
 Altyazısız derslerde çalışmaz. Videoyu veya sesi kaydetmez. Çeviri otomatiktir, hata yapabilir.
@@ -52,7 +52,7 @@ Kodu güncelledikten sonra eklentiyi, ardından Udemy sekmesini yenile.
 
 1. Udemy'de bir ders aç, Türkçe veya İngilizce altyazıyı etkinleştir.
 2. Oynatıcının üzerindeki **Dublaj** düğmesine bas. İlk açılışta model yüklenirken biraz bekler.
-3. Eklenti simgesinden sesi seç ve **Dinle** ile dene; orijinal ses düzeyini ve terim sözlüğünü de buradan ayarla.
+3. Eklenti simgesinden sesi seç ve **Dinle** ile dene; orijinal ses düzeyini de buradan ayarla. Popup, dublajın açık, kapalı veya hazırlanıyor olduğunu ve varsa hatayı gösterir. Açık ve koyu temaya uyar, klavyeyle kullanılabilir.
 
 Sesleri ve çeviriyi ayrıca denemek için eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç.
 

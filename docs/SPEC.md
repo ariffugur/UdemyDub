@@ -96,7 +96,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Motor yalnızca `src/content/translator.js` içinde seçilir ve değiştirilebilir.
 - Türkçe altyazı varsa çeviri yapılmaz. Kaynak dil İngilizcedir; başka dilde neden söylenir.
 - Komut, kod ve dosya adları her konuda çevrilmez.
-- Terim listeleri: genel, gitar, yazılım. Konu kurs adından tahmin edilir; emin olunamazsa yalnızca genel liste kullanılır. Popup'tan elle seçilebilir.
+- Terim listeleri: genel, gitar, yazılım. Konu kurs adından tahmin edilir; emin olunamazsa yalnızca genel liste kullanılır. Elle seçim yoktur; daha önce kaydedilmiş seçim yok sayılır. Seçilen konu konsoldaki `[UD] Çeviri` satırında yazar.
 - Hem isim hem eylem olan terim (`pick`, `commit`, `loop`) yalnızca önündeki kelime isim olduğunu gösteriyorsa korunur.
 - Çeviriden sonra her işaretin bir kez ve tanınan bir ekle geçtiği denetlenir. Geçmiyorsa cümle işaretsiz yeniden çevrilir; işaret hiçbir zaman okunmaz.
 - Kalıp düzeltmeleri (`src/core/phrases.js`): "Hey everyone" > "Herkese merhaba"; gitar konusunda "play" > "çalmak".
@@ -157,7 +157,12 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Cinsiyet | Kadın |
 | Ses numarası | 1 |
 | Orijinal ses düzeyi | %15 |
-| Terim sözlüğü | Otomatik (kurs adından) |
+
+### G9. Görünüm
+- Simge: iki konuşma balonu (çeviri) ve ses dalgası; petrol mavisi ana renk, turuncu yalnızca vurgu. Kaynak `icons/logo.svg` (48 ve 128 piksel) ve `icons/logo-small.svg` (16 ve 32 piksel).
+- Popup üstte simgeyi, adı ve dublajın durumunu gösterir: "Dublaj açık", "Dublaj kapalı", "Dublaj hazırlanıyor" veya "Udemy dersi açık değil". Popup açıkken güncellenir; dublaj hata ile kapandıysa kısa nedeni yazar.
+- Sistemin açık ve koyu temasına uyar, klavyeyle kullanılır, dar pencerede taşmaz. Dış font veya görsel kullanılmaz.
+- Udemy üzerindeki Dublaj düğmesi aynı simge ve renklerdedir.
 
 ## İlk sürümün kabul ölçütleri
 

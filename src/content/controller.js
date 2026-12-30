@@ -44,7 +44,6 @@
     let epoch = 0; // Uzayan bekletmede yarım işler bırakılınca artar.
     let restarted = false; // Bu bekletme için bir kez yeniden başlandı.
     let translating = false;
-    let translationRound = 0; // Konu değişince artar; eski çeviriler elenir.
     let cursor = UD.segmentAt(segments, video.currentTime); // Sıradaki cümle.
     let joining = true; // Sarma sonrası: cümleye ortasından girilebilir.
     let current = null; // Çalan cümle.
@@ -94,12 +93,11 @@
         .filter((segment, i) => !segment.turkish && (segment.start <= horizon || i < MIN_READY))
         .slice(0, TRANSLATE_BATCH);
       if (!batch.length) return;
-      const round = translationRound;
       const mine = epoch;
       translating = true;
       translate(batch.map((segment) => segment.text))
         .then((texts) => {
-          if (stopped || round !== translationRound) return;
+          if (stopped || mine !== epoch) return;
           batch.forEach((segment, i) => (segment.turkish = texts[i]));
         })
         .catch((error) => {
@@ -201,7 +199,6 @@
     const restartHere = () => {
       restarted = true;
       epoch++;
-      translationRound++;
       generating = false;
       translating = false;
       silence('uzun bekletme');
@@ -485,13 +482,6 @@
         // Bekletmedeyse video, cümle hazır olunca kendiliğinden başlar.
         if (!hold && wasPlaying) video.play().catch(() => {});
         tick();
-      },
-      /** Terim sözlüğü değişince çalınmamış cümleler yeniden çevrilir. */
-      retranslate: () => {
-        if (!translate) return;
-        translationRound++;
-        for (const segment of segments) segment.turkish = null;
-        regenerate();
       },
     };
   };

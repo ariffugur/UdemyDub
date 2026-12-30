@@ -1,0 +1,49 @@
+/* Renkler logodan: petrol mavisi ana renk, turuncu yalnızca vurgu. */
+:root {
+  color-scheme: light dark;
+  --accent: #0e7490;
+  --on-accent: #fff;
+  --highlight: #f59e0b;
+  --bg: #fff;
+  --card: #f3f6f7;
+  --line: #d4dde0;
+  --text: #12212a;
+  --muted: #4e626c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #5cc8e0;
+    --on-accent: #06262e;
+    --bg: #161c1f;
+    --card: #20282c;
+    --line: #36434a;
+    --text: #eef4f6;
+    --muted: #a9bac2;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; width: 320px; max-width: 100%; padding: 14px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+header img { width: 36px; height: 36px; }
+h1 { margin: 0; font-size: 16px; }
+.state { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 19px; color: var(--muted); font-size: 13px; }
+.state[data-state]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted); }
+.state[data-state='on']::before { border-color: var(--accent); background: var(--accent); }
+.state[data-state='busy']::before { border-color: var(--highlight); background: var(--highlight); }
+.problem { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--highlight); background: var(--card); border-radius: 4px; overflow-wrap: anywhere; }
+.problem:empty { display: none; }
+header + .problem { margin: 0 0 14px; }
+fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+fieldset.last { margin: 0; }
+legend, .label { display: flex; justify-content: space-between; width: 100%; margin-bottom: 6px; padding: 0; font-weight: 600; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.voices { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.opt { position: relative; }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt span { display: block; padding: 6px 0; text-align: center; border: 1px solid transparent; border-radius: 8px; }
+.voices .opt span { width: 34px; background: var(--card); border-color: var(--line); }
+.opt input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.opt input:focus-visible + span, button:focus-visible, input[type='range']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { margin-left: auto; padding: 6px 14px; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 8px; cursor: pointer; }
+input[type='range'] { width: 100%; margin: 0; accent-color: var(--accent); }
+output { color: var(--accent); font-variant-numeric: tabular-nums; }

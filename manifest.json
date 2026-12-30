@@ -11,8 +11,18 @@
   "background": {
     "service_worker": "src/background.js"
   },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_title": "Udemy Dublaj",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    },
     "default_popup": "src/popup/popup.html"
   },
   "options_ui": {
@@ -43,6 +53,7 @@
         "src/core/glossary.js",
         "src/core/terms.js",
         "src/core/timeout.js",
+        "src/core/status.js",
         "src/core/phrases.js",
         "src/core/translation.js",
         "src/content/selectors.js",

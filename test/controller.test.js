@@ -220,20 +220,6 @@ test('çeviri hatası dublajı nedeniyle durdurur', async (t) => {
   assert.equal(requests.length, 0);
 });
 
-test('konu değişince çalan cümle biter, sonrakiler yeniden çevrilir', async (t) => {
-  let label = 'A';
-  const translate = async (texts) => texts.map((text) => `${label}${text}`);
-  const { dub, run, requests, cut } = await setup(t, { translate });
-  await run(2);
-  const before = requests.length;
-  label = 'B';
-  dub.retranslate();
-  await run(4);
-  assert.equal(cut().length, 0);
-  assert.ok(requests.length > before);
-  assert.ok(requests.slice(before).every((request) => request.text.startsWith('B')));
-});
-
 test('ses motoru toparlanamazsa video beklemez, orijinal ses açılır', async (t) => {
   t.mock.method(console, 'error', () => {});
   const { run, video, stops, ducker } = await setup(t);

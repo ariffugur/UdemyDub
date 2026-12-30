@@ -25,7 +25,7 @@ function element() {
 test('tam ekrana girip çıkınca düğme doğru yere taşınır', (t) => {
   const body = element();
   const hosts = [];
-  globalThis.document = { body, fullscreenElement: null, createElement: () => (hosts.push(element()), hosts.at(-1)) };
+  globalThis.document = { body, fullscreenElement: null, createElement: () => (hosts.push(element()), hosts.at(-1)), createElementNS: () => element() };
   globalThis.innerHeight = 800;
   t.after(() => {
     delete globalThis.document;

@@ -10,6 +10,12 @@
   let starting = false;
   let pausedVideo = null; // Başlatırken bizim durdurduğumuz video.
   let lecture = UD.lectureId();
+  let message = ''; // Düğmenin yanındaki yazı; popup da bunu gösterir.
+
+  const setStatus = (text) => {
+    message = text;
+    overlay.setStatus(text);
+  };
 
   const findVideo = () => document.querySelector(UD.selectors.video);
   const preview = UD.createPreviewGate({ findVideo, getDub: () => dub });
@@ -35,13 +41,14 @@
     return file;
   };
 
-  const currentTopic = () => UD.normalizeTopic(settings.topic, UD.courseTitle());
+  // Konu yalnızca kurs başlığından seçilir; emin olunamazsa genel sözlük.
+  const currentTopic = () => UD.guessTopic(UD.courseTitle());
 
   // Türkçe altyazıda null döner.
   const openTranslate = async (lang) => {
     if (lang === 'tr') return null;
-    overlay.setStatus('Çeviri hazırlanıyor…');
-    const translation = await UD.openTranslation(overlay.setStatus);
+    setStatus('Çeviri hazırlanıyor…');
+    const translation = await UD.openTranslation(setStatus);
     console.log(`[UD] Çeviri: ${translation.name}, konu: ${currentTopic()}`);
     return async (texts) => {
       const results = await translation.run(texts, currentTopic());
@@ -59,7 +66,7 @@
     preview.play(pausedVideo);
     pausedVideo = null;
     overlay.setActive(false);
-    overlay.setStatus(message);
+    setStatus(message);
   };
 
   const turnOn = async () => {
@@ -69,7 +76,7 @@
     starting = true;
     exclusive.claim();
     overlay.setActive(true);
-    overlay.setStatus('Hazırlanıyor…');
+    setStatus('Hazırlanıyor…');
     pausedVideo = video.paused ? null : video;
     video.pause();
     try {
@@ -79,7 +86,7 @@
       if (cancelled()) return;
       const translate = await openTranslate(file.lang);
       if (cancelled()) return;
-      overlay.setStatus('Ses modeli yükleniyor…');
+      setStatus('Ses modeli yükleniyor…');
       const { backend } = await UD.tts.load();
       if (cancelled()) return;
       console.log(`[UD] ${segments.length} cümle, motor: ${backend}`);
@@ -90,7 +97,7 @@
         segments,
         settings,
         translate,
-        onStatus: overlay.setStatus,
+        onStatus: setStatus,
         onStop: (error) => {
           if (dub) turnOff(error?.message);
         },
@@ -109,13 +116,16 @@
   });
 
   const loadSettings = async () => {
-    const topic = currentTopic();
-    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'topic', 'level']));
+    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'level']));
     dub?.setSettings(settings);
-    if (currentTopic() !== topic) dub?.retranslate();
   };
   chrome.storage.onChanged.addListener(loadSettings);
   loadSettings();
+
+  chrome.runtime.onMessage.addListener((request, _sender, respond) => {
+    if (request?.type !== 'ud-status') return;
+    respond(UD.dubState({ lecture: Boolean(UD.lectureId()), starting, active: Boolean(dub), message }));
+  });
 
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name === 'ud-preview') preview.connect(port);
