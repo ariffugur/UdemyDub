@@ -41,6 +41,10 @@
       setStatus: (text) => (status.textContent = text),
       /** Sayfa yapısına dayanmamak için yalnızca videonun konumu kullanılır. */
       place: (video) => {
+        // Tam ekranda yalnızca tam ekran öğesinin içindekiler çizilir; düğme oraya taşınır.
+        const full = document.fullscreenElement;
+        const parent = full && video && full !== video && full.contains(video) ? full : document.body;
+        if (host.parentNode !== parent) parent.append(host);
         const box = video?.getBoundingClientRect();
         host.hidden = !box || box.width < 200 || box.bottom < 60 || box.top > innerHeight;
         if (host.hidden) return;

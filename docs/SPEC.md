@@ -144,6 +144,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Düzey popup'taki %0-%100 sürgüsüyle seçilir (varsayılan %15) ve kullanıcının oynatıcıda seçtiği düzeye oranlanır. Değişiklik hemen uygulanır.
 - Kullanıcı oynatıcının ses düzeyini değiştirirse yeni düzey korunur.
 - Dublaj kapatılınca orijinal ses eski düzeyinde kalır.
+- Dublaj düğmesi ve durum yazısı tam ekranda ve sinema modunda da görünür; mod değişimi dublajı kesmez. Düğme, oynatıcı kontrolleri gizlenince gizlenmez.
 - Duraklatmada iki ses birlikte durur.
 - Aynı anda yalnızca bir sekmede dublaj çalar: son başlatılan çalar; öbür sekmenin dublajı kapanır, videosu duraklar ve nedeni düğmenin yanında yazar.
 - Eklentinin kendi bekletmesi, kullanıcının duraklatmasıyla karıştırılmaz.
@@ -160,15 +161,17 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 
 ## İlk sürümün kabul ölçütleri
 
-- [ ] Hiçbir cümle, videodaki başlangıcından 100 ms'den fazla geç başlamaz.
-- [ ] Model yüklüyken dublaj 5 saniye içinde başlar.
-- [ ] 10 dakikalık derste, başlangıçtan sonra tampon boşaldığı için bekleme olmaz (hedef bilgisayarda).
-- [ ] 10 kez ileri/geri sarmada üst üste binen ses oluşmaz.
-- [ ] Kullanıcı en az bir kadın ve bir erkek sesini "doğal" bulur.
-- [ ] Ders değişince eski dersin sesi susar.
-- [ ] Kapatınca orijinal ses düzeyi geri gelir.
-- [ ] Kurulumdan sonra eklenti dış adrese istek göndermez (tarayıcının çeviri modeli indirmesi ve Udemy'nin altyazı dosyası hariç).
-- [ ] Chrome, Edge ve bir diğer Chromium tarayıcısında denendi.
+Kapsam Brave'dir (2026-12-30). "Sahte sayfa": Udemy'yi taklit eden yerel sayfada, görünmez Brave ile ölçüm.
+
+- [x] Hiçbir cümle, videodaki başlangıcından 100 ms'den fazla geç başlamaz. Kanıt: sahte sayfa; 120 cümlede en çok 28 ms, 10 sarmada 21 ms, arka plan sekmesinde 25 ms. Gerçek Udemy'de konsoldaki GEÇ satırlarına bakılmadı.
+- [x] Model yüklüyken dublaj 5 saniye içinde başlar. Kanıt: sahte sayfa, 1,2 sn (modelin ilk yüklemesiyle 14,6 sn).
+- [ ] 10 dakikalık derste, başlangıçtan sonra tampon boşaldığı için bekleme olmaz (hedef bilgisayarda). Denenmedi (10 dakika): sahte sayfada 9,5 dakikada bekleme olmadı.
+- [x] 10 kez ileri/geri sarmada üst üste binen ses oluşmaz. Kanıt: sahte sayfa, 25 seste 0.
+- [x] Kullanıcı en az bir kadın ve bir erkek sesini "doğal" bulur. Kanıt: kullanıcı, Faz 0; 10 sesin hepsi.
+- [x] Ders değişince eski dersin sesi susar. Kanıt: kullanıcı, gerçek Udemy (Faz 1 ve Faz 4).
+- [x] Kapatınca orijinal ses düzeyi geri gelir. Kanıt: sahte sayfa, 0,7 > 0,7.
+- [x] Kurulumdan sonra eklenti dış adrese istek göndermez (tarayıcının çeviri modeli indirmesi ve Udemy'nin altyazı dosyası hariç). Kanıt: kodda yalnızca paket içi dosyalar ve altyazı adresi isteniyor; sahte sayfada istekler yalnızca eklentiye ve Udemy adreslerine gitti (Türkçe altyazıyla).
+- [ ] Chrome, Edge ve bir diğer Chromium tarayıcısında denendi. Denenmedi (Faz 7).
 
 ## Bilinen riskler
 

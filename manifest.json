@@ -45,7 +45,6 @@
         "src/core/timeout.js",
         "src/core/phrases.js",
         "src/core/translation.js",
-        "src/content/probe.js",
         "src/content/selectors.js",
         "src/content/captions.js",
         "src/content/tts-client.js",

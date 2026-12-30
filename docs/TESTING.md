@@ -72,7 +72,9 @@ Genel:
 ## Gezinme
 - [ ] Sonraki derse geçiş
 - [ ] Başka sekmeye geçip dönme
-- [ ] Tam ekran
+- [ ] Tam ekran: düğme ve mesaj görünüyor, girip çıkarken dublaj kesilmiyor
+- [ ] Sinema modu: aynı şekilde
+- [ ] Düğme Udemy'nin düğmelerini ve altyazıyı kapatmıyor (normal, sinema, tam ekran)
 
 ## Hata durumları
 - [ ] Altyazısız ders: anlaşılır mesaj

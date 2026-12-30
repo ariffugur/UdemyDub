@@ -121,6 +121,8 @@
     if (port.name === 'ud-preview') preview.connect(port);
   });
 
+  document.addEventListener('fullscreenchange', () => overlay.place(lecture ? findVideo() : null));
+
   // Udemy ders değişiminde sayfayı yenilemez.
   setInterval(() => {
     const id = UD.lectureId();
