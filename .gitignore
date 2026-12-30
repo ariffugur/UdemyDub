@@ -6,3 +6,8 @@ vendor/ort/
 *.pem
 .DS_Store
 .claude/settings.local.json
+
+.claude/
+CLAUDE.md
+docs/PLAN.md
+.mcp.json
