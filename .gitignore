@@ -1,0 +1,8 @@
+node_modules/
+assets/
+vendor/ort/
+*.zip
+*.crx
+*.pem
+.DS_Store
+.claude/settings.local.json

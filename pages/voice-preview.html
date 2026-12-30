@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Udemy Dublaj: ses denemesi</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; }
+      h1 { font-size: 24px; }
+      textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; }
+      fieldset { border: 0; padding: 0; margin: 20px 0; }
+      legend { font-weight: 600; margin-bottom: 6px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+      button { font: inherit; padding: 8px 18px; }
+      #status { margin-top: 20px; white-space: pre-line; }
+    </style>
+  </head>
+  <body>
+    <h1>Ses denemesi</h1>
+    <label for="text"><strong>Metin</strong></label>
+    <textarea id="text" rows="4">Bu derste Python 3.12 ile küçük bir API yazacağız. Önce projeyi kuracağız, ardından her adımı birlikte deneyeceğiz. Hazırsanız başlayalım!</textarea>
+
+    <fieldset>
+      <legend>Cinsiyet</legend>
+      <div class="row">
+        <label><input type="radio" name="gender" value="female" checked /> Kadın</label>
+        <label><input type="radio" name="gender" value="male" /> Erkek</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ses</legend>
+      <div class="row" id="voices"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><label for="tempo">Tempo: <output id="tempoValue">1.00</output></label></legend>
+      <input id="tempo" type="range" min="1" max="1.25" step="0.05" value="1" />
+    </fieldset>
+
+    <button id="play">Dinle</button>
+    <p id="status" role="status">İlk dinlemede model yüklenir, biraz sürebilir.</p>
+
+    <script src="../src/core/audio.js"></script>
+    <script type="module" src="voice-preview.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Udemy Dublaj",
+  "version": "0.2.0",
+  "description": "Udemy altyazılarını cihazda Türkçeye çevirip doğal sesle okur.",
+  "minimum_chrome_version": "138",
+  "options_ui": {
+    "page": "pages/voice-preview.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "cross_origin_embedder_policy": { "value": "require-corp" },
+  "cross_origin_opener_policy": { "value": "same-origin" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.udemy.com/*"],
+      "js": [
+        "src/core/segmenter.js",
+        "src/core/scheduler.js",
+        "src/core/audio.js",
+        "src/content/probe.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
