@@ -1,9 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Udemy Dublaj",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Udemy altyazılarını cihazda Türkçeye çevirip doğal sesle okur.",
   "minimum_chrome_version": "138",
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "Udemy Dublaj",
+    "default_popup": "src/popup/popup.html"
+  },
   "options_ui": {
     "page": "pages/voice-preview.html",
     "open_in_tab": true
@@ -11,16 +22,31 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
-  "cross_origin_embedder_policy": { "value": "require-corp" },
-  "cross_origin_opener_policy": { "value": "same-origin" },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  },
   "content_scripts": [
     {
-      "matches": ["https://*.udemy.com/*"],
+      "matches": [
+        "https://*.udemy.com/*"
+      ],
       "js": [
+        "src/core/vtt.js",
+        "src/core/settings.js",
         "src/core/segmenter.js",
         "src/core/scheduler.js",
         "src/core/audio.js",
-        "src/content/probe.js"
+        "src/content/probe.js",
+        "src/content/selectors.js",
+        "src/content/captions.js",
+        "src/content/tts-client.js",
+        "src/content/player.js",
+        "src/content/controller.js",
+        "src/content/overlay.js",
+        "src/content/main.js"
       ],
       "run_at": "document_idle"
     }

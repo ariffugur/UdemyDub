@@ -17,4 +17,24 @@
     const pad = Math.round(padding * sampleRate);
     return samples.slice(Math.max(0, first - pad), Math.min(samples.length, last + 1 + pad));
   };
+
+  // chrome.runtime mesajları ArrayBuffer taşımaz; ses 16 bit base64 olarak gider.
+  UD.encodePcm16 = (samples) => {
+    const bytes = new Uint8Array(samples.length * 2);
+    const view = new DataView(bytes.buffer);
+    samples.forEach((value, i) =>
+      view.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, value)) * 32767), true)
+    );
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  };
+
+  UD.decodePcm16 = (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const view = new DataView(bytes.buffer);
+    return Float32Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32767);
+  };
 })();

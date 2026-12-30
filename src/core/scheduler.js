@@ -9,7 +9,9 @@
    * @param {number} input.nextStart sonraki cümlenin başlangıcı (yoksa Infinity)
    * @param {number} input.naturalDuration tempo 1 iken sesin süresi
    * @param {number} [input.playbackRate] video hızı
-   * @param {number} [input.maxTempo] doğallık sınırı
+   * @param {number} [input.speed] seçilen konuşma hızı; tempo bunun altına inmez
+   * @param {number} [input.maxBoost] 1x videoda seçilen hıza en fazla bu kat eklenir
+   * @param {number} [input.maxTempo] toplam sınır
    * @param {number} [input.gap] cümleler arasındaki en kısa sessizlik
    */
   UD.planSegment = ({
@@ -17,11 +19,14 @@
     nextStart,
     naturalDuration,
     playbackRate = 1,
-    maxTempo = 1.25,
+    speed = 1,
+    maxBoost = 1.25,
+    maxTempo = 1.8,
     gap = 0.1,
   }) => {
     const available = Math.max(0, (nextStart - start) / playbackRate - gap);
-    const tempo = Math.min(maxTempo, Math.max(1, naturalDuration / available));
+    const limit = playbackRate > 1 ? maxTempo : Math.min(maxTempo, speed * maxBoost);
+    const tempo = Math.min(limit, Math.max(speed, naturalDuration / available));
     const duration = naturalDuration / tempo;
     return { tempo, duration, hold: Math.max(0, duration - available) };
   };
@@ -33,4 +38,10 @@
    */
   UD.readyUntil = (segments, position) =>
     segments.find((segment) => segment.end > position && !segment.ready)?.start ?? Infinity;
+
+  /** Konumdaki, yoksa sonraki cümlenin sırası; hepsi geçtiyse dizinin uzunluğu. */
+  UD.segmentAt = (segments, position) => {
+    const index = segments.findIndex((segment) => segment.end > position);
+    return index < 0 ? segments.length : index;
+  };
 })();

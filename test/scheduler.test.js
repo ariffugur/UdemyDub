@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../src/core/scheduler.js');
 
-const { planSegment, readyUntil } = globalThis.UD;
+const { planSegment, readyUntil, segmentAt } = globalThis.UD;
 const near = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 
@@ -50,4 +50,29 @@ test('readyUntil ilk hazır olmayan cümlenin başını verir', () => {
   assert.equal(readyUntil(segments, 3), 5);
   assert.equal(readyUntil(segments, 0), 0);
   assert.equal(readyUntil(segments, 8), Infinity);
+});
+
+test('seçilen konuşma hızı alt sınırdır', () => {
+  const plan = planSegment({ start: 0, nextStart: 60, naturalDuration: 3, speed: 1.5 });
+  assert.equal(plan.tempo, 1.5);
+  near(plan.duration, 2);
+});
+
+test('1x videoda seçilen hızın en fazla 1,25 katına, toplamda 1,8e çıkar', () => {
+  const tight = { start: 0, nextStart: 1, naturalDuration: 20 };
+  near(planSegment({ ...tight, speed: 1.2 }).tempo, 1.5);
+  assert.equal(planSegment({ ...tight, speed: 1.6 }).tempo, 1.8);
+  assert.equal(planSegment({ ...tight, playbackRate: 0.75 }).tempo, 1.25);
+});
+
+test('hızlı videoda sınır 1,8dir', () => {
+  const plan = planSegment({ start: 0, nextStart: 2, naturalDuration: 20, playbackRate: 1.5 });
+  assert.equal(plan.tempo, 1.8);
+});
+
+test('segmentAt konumdaki veya sonraki cümleyi verir', () => {
+  const segments = [{ start: 0, end: 2 }, { start: 5, end: 7 }];
+  assert.equal(segmentAt(segments, 1), 0);
+  assert.equal(segmentAt(segments, 3), 1);
+  assert.equal(segmentAt(segments, 9), 2);
 });
