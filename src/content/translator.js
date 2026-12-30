@@ -4,22 +4,37 @@
 
   const PAIR = { sourceLanguage: 'en', targetLanguage: 'tr' };
 
+  const REPLY_LIMIT = 15_000; // Cümle başına yanıt sınırı (ms).
+
   // Tarayıcının yerleşik çevirisi. Model indirecekse kullanıcı tıklaması ister.
   const browserEngine = {
     name: 'Translator API (tarayıcı)',
     available: async () =>
       'Translator' in globalThis && (await Translator.availability(PAIR)) !== 'unavailable',
     create: async (onProgress) => {
-      const translator = await Translator.create({
+      let translator = await Translator.create({
         ...PAIR,
         monitor: (monitor) =>
           monitor.addEventListener('downloadprogress', (event) =>
             onProgress(`Çeviri modeli indiriliyor… %${Math.round(event.loaded * 100)}`)
           ),
       });
+      const limited = (promise) =>
+        UD.withTimeout(promise, REPLY_LIMIT, 'Tarayıcının çevirisi yanıt vermiyor. Dublaj kapatıldı.');
+      const translateOne = async (text) => {
+        try {
+          return await limited(translator.translate(text));
+        } catch (error) {
+          if (!error.timedOut) throw error;
+          console.warn('[UD] Tarayıcı çevirisi yanıt vermedi, yeniden açılıyor');
+          translator.destroy?.();
+          translator = await limited(Translator.create(PAIR));
+          return limited(translator.translate(text));
+        }
+      };
       return async (texts) => {
         const results = [];
-        for (const text of texts) results.push(await translator.translate(text));
+        for (const text of texts) results.push(await translateOne(text));
         return results;
       };
     },

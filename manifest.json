@@ -42,6 +42,8 @@
         "src/core/suffix.js",
         "src/core/glossary.js",
         "src/core/terms.js",
+        "src/core/timeout.js",
+        "src/core/phrases.js",
         "src/core/translation.js",
         "src/content/probe.js",
         "src/content/selectors.js",

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-for (const name of ['core/suffix', 'core/glossary', 'core/terms', 'core/translation']) require(`../src/${name}.js`);
+for (const name of ['core/suffix', 'core/glossary', 'core/terms', 'core/timeout', 'core/phrases', 'core/translation']) require(`../src/${name}.js`);
 
 const load = (t, Translator) => {
   const path = require.resolve('../src/content/translator.js');
@@ -41,4 +41,33 @@ test('tarayıcı çevirisi yoksa veya açılamazsa yerel motora geçilir', async
     assert.match(translation.name, /Bergamot/);
     delete globalThis.Translator;
   }
+});
+
+test('tarayıcı çevirisi yanıt vermezse yeniden açılır', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(console, 'warn', () => {});
+  let created = 0;
+  const open = load(t, {
+    availability: async () => 'available',
+    create: async () => {
+      const stuck = ++created === 1;
+      return { translate: (text) => (stuck ? new Promise(() => {}) : Promise.resolve(`yeni ${text}`)) };
+    },
+  });
+  const result = (await open()).run(['Hi.'], 'general');
+  for (let i = 0; i < 20; i++) {
+    await new Promise(setImmediate);
+    t.mock.timers.tick(1000);
+  }
+  assert.equal((await result)[0].text, 'yeni Hi.');
+  assert.equal(created, 2);
+});
+
+test('hiçbir motor açılamazsa nedeni söyleyen hata verir', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const open = load(t);
+  globalThis.UD.tts.translate = async () => {
+    throw new Error('Çeviri modeli eksik: model.bin');
+  };
+  await assert.rejects(open(), /Çeviri başlatılamadı: Çeviri modeli eksik/);
 });

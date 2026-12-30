@@ -1,33 +1,74 @@
 # Udemy Dublaj
 
-Udemy altyazılarını Türkçeye çevirip doğal bir kadın veya erkek sesiyle, videoyla eşzamanlı okuyan eklenti. Ücretsizdir ve cihazda çalışır. Chromium tabanlı masaüstü tarayıcılar içindir.
+Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağlayan tarayıcı eklentisi (Manifest V3). Ücretsizdir; çeviri ve ses cihazında üretilir. Kişisel kullanım içindir.
 
-Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı cihazda çevirir. Güncel durum: çeviri (Faz 2) deneniyor.
+> Bu proje Udemy ile bağlantılı değildir; Udemy tarafından desteklenmez veya onaylanmaz. "Udemy", sahibinin ticari markasıdır.
+
+## Ne yapar?
+
+- Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı Türkçeye çevirir.
+- Her cümleyi önceden üretir. Ses hazır değilse video bekler; ses geriden gelmez, cümle atlanmaz.
+- 5 kadın ve 5 erkek sesi sunar. Türkçe cümle okunurken orijinal sesi kısar.
+- Video hızını izler ve sesin perdesini bozmadan hızlandırır (en çok 1,9 kat).
+- Genel, gitar ve yazılım terim sözlükleri vardır. Komut, kod ve dosya adlarını çevirmez.
+- Ses motoru yanıt vermezse onu yeniden kurar; olmazsa dublajı kapatıp orijinal sesle sürdürür.
+
+Altyazısız derslerde çalışmaz. Videoyu veya sesi kaydetmez. Çeviri otomatiktir, hata yapabilir.
+
+## Desteklenen tarayıcılar
+
+Chromium 138 veya üstünü kullanan masaüstü tarayıcılar içindir. Firefox, Safari ve mobil desteklenmez.
+
+| Tarayıcı | Çeviri motoru | Durum |
+|---|---|---|
+| Brave | Bergamot (yerel) | Denendi (159) |
+| Chrome, Edge | Varsa tarayıcının Translator API'si, yoksa Bergamot | Ayrıntılı denenmedi |
+| Opera, Vivaldi vb. | Varsa Translator API, yoksa Bergamot | Denenmedi |
+
+Ses üretimi WebGPU ile hızlıdır. WebGPU yoksa işlemci kullanılır; bu yol belirgin biçimde yavaş olabilir.
 
 ## Kurulum
 
-Node 20 veya üstü gerekir.
+Git ve Node 20 veya üstü gerekir.
 
 ```
+git clone https://github.com/ariffugur/UdemyDub.git
+cd UdemyDub
 npm install
 npm run setup
 ```
 
-İkinci komut ses ve çeviri modellerini indirir; birkaç yüz MB yer kaplar ve bir kez yapılır.
+Son komut ses ve çeviri modellerini indirir; birkaç yüz MB yer kaplar ve bir kez yapılır.
 
-Sonra `chrome://extensions` (Edge'de `edge://extensions`) > **Geliştirici modu** > **Paketlenmemiş öğe yükle** > bu klasörü seç.
+Sonra:
+
+1. `chrome://extensions` sayfasını aç (Brave'de `brave://extensions`, Edge'de `edge://extensions`).
+2. **Geliştirici modu**nu aç.
+3. **Paketlenmemiş öğe yükle** ile proje klasörünü seç.
+
+Kodu güncelledikten sonra eklentiyi, ardından Udemy sekmesini yenile.
 
 ## Kullanım
 
 1. Udemy'de bir ders aç, Türkçe veya İngilizce altyazıyı etkinleştir.
-2. Oynatıcının üzerindeki **Dublaj** düğmesine bas.
-3. Sesi ve terim sözlüğünü (Otomatik, Genel, Gitar, Yazılım) eklenti simgesinden seç.
+2. Oynatıcının üzerindeki **Dublaj** düğmesine bas. İlk açılışta model yüklenirken biraz bekler.
+3. Sesi ve terim sözlüğünü eklenti simgesinden seç.
 
-Sesleri ve çeviriyi denemek için eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç.
+Sesleri ve çeviriyi ayrıca denemek için eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç.
 
-## Belgeler
+## Gizlilik
 
-- [CLAUDE.md](CLAUDE.md): Claude'un uyduğu kurallar
-- [Spec](docs/SPEC.md)
-- [Plan](docs/PLAN.md)
-- [Test listesi](docs/TESTING.md)
+Eklenti kurulumdan sonra bir sunucuya veri göndermez ve API anahtarı istemez. Çalışırken yalnızca oynatıcının kullandığı altyazı dosyasını Udemy'den ister. Translator API kullanılıyorsa tarayıcı kendi çeviri modelini indirebilir.
+
+## Geliştirme
+
+`npm test` birim testlerini çalıştırır. Derleme adımı yoktur.
+
+- [Gereksinimler](docs/SPEC.md)
+- [Elle test listesi](docs/TESTING.md)
+
+## Kullanılan bileşenler
+
+- Supertonic 3: kod MIT, model OpenRAIL-M (kullanım kısıtları içerir)
+- ONNX Runtime Web: MIT
+- Bergamot çeviri motoru: MPL-2.0

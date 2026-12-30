@@ -99,6 +99,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Terim listeleri: genel, gitar, yazılım. Konu kurs adından tahmin edilir; emin olunamazsa yalnızca genel liste kullanılır. Popup'tan elle seçilebilir.
 - Hem isim hem eylem olan terim (`pick`, `commit`, `loop`) yalnızca önündeki kelime isim olduğunu gösteriyorsa korunur.
 - Çeviriden sonra her işaretin bir kez ve tanınan bir ekle geçtiği denetlenir. Geçmiyorsa cümle işaretsiz yeniden çevrilir; işaret hiçbir zaman okunmaz.
+- Kalıp düzeltmeleri (`src/core/phrases.js`): "Hey everyone" > "Herkese merhaba"; gitar konusunda "play" > "çalmak".
 - Çevirinin başındaki fazladan çizgi silinir.
 - Çeviri yapılamıyorsa neden söylenir; yabancı metin Türkçe sesle okunmaz.
 
@@ -109,6 +110,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Üretilen sesin başındaki sessizlik kırpılır.
 - Sıradaki cümle zamanında hazır değilse video, cümle hazır olana kadar durur. Ses geç başlatılmaz.
 - Sarmada üretilmiş cümle varsa hemen çalar; yoksa yeni konum öne alınır ve video kısa süre bekler.
+- Ses veya çeviri isteği süresinde yanıt vermezse (WebGPU'da üretim 10 sn, çeviri 15 sn) offscreen belge yeniden kurulur ve dublaj bulunduğu yerden sürer. Aynı dakika içinde yine takılırsa dublaj kapanır, video orijinal sesle sürer ve neden gösterilir. Olay `[UD]` ile yazılır.
 - Üretim gerçek zamandan yavaşsa kullanıcı uyarılır ve üretim adımı bir kademe düşürülür.
 
 ### G5. Doğal ses

@@ -50,7 +50,8 @@ async function setup(t, { natural = 3, translate } = {}) {
     setRunning: (value) => (clock.running = value),
     close: () => {},
   });
-  UD.createDucker = () => ({ update() {}, restore() {} });
+  const ducker = { restored: false };
+  UD.createDucker = () => ({ update() {}, restore: () => (ducker.restored = true) });
   UD.tts = {
     predict: async () => natural,
     synthesize: async (text, voice, tempo) => {
@@ -81,7 +82,7 @@ async function setup(t, { natural = 3, translate } = {}) {
   // Başlamış cümleler; başlamadan iptal edilenler sayılmaz.
   const started = () => sounds.filter((s) => clock.time > s.when && (s.stoppedAt ?? Infinity) > s.when);
   const cut = () => started().filter((s) => s.stoppedAt !== null && s.stoppedAt < s.end - 1e-6);
-  return { video, clock, dub, run, started, cut, requests, sounds, stops };
+  return { video, clock, dub, run, started, cut, requests, sounds, stops, ducker };
 }
 
 test('sığmayan cümleler kesilmez, üst üste binmez; video bekler', async (t) => {
@@ -213,4 +214,24 @@ test('konu değişince çalan cümle biter, sonrakiler yeniden çevrilir', async
   assert.equal(cut().length, 0);
   assert.ok(requests.length > before);
   assert.ok(requests.slice(before).every((request) => request.text.startsWith('B')));
+});
+
+test('ses motoru toparlanamazsa video beklemez, orijinal ses açılır', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { run, video, stops, ducker } = await setup(t);
+  await run(2);
+  let reject;
+  UD.tts.predict = () => new Promise((_, no) => (reject = no));
+  video.currentTime = 15;
+  video.fire('seeking');
+  video.fire('ratechange');
+  video.playbackRate = 1.1;
+  video.fire('ratechange');
+  await run(4);
+  assert.equal(video.paused, true, 'toparlanma sürerken video bekler');
+  reject(new Error('Ses motoru yanıt vermiyor.'));
+  await run(0.2);
+  assert.equal(video.paused, false);
+  assert.equal(ducker.restored, true);
+  assert.match(stops[0].message, /yanıt vermiyor/);
 });

@@ -13,9 +13,16 @@ async function ensureOffscreen() {
   await creating;
 }
 
+// Yanıt vermeyen belgeyi kapatır; süren istekler hatayla döner.
+async function resetOffscreen() {
+  if (await chrome.offscreen.hasDocument()) await chrome.offscreen.closeDocument();
+  await ensureOffscreen();
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, respond) => {
   if (message?.target !== 'ud-background') return;
-  ensureOffscreen().then(
+  const job = message.type === 'reset' ? resetOffscreen() : ensureOffscreen();
+  job.then(
     () => respond({ ok: true }),
     (error) => respond({ error: error.message })
   );

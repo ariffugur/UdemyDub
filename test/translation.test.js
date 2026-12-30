@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const name of ['suffix', 'glossary', 'terms', 'translation']) require(`../src/core/${name}.js`);
+for (const name of ['suffix', 'glossary', 'terms', 'phrases', 'translation']) require(`../src/core/${name}.js`);
 const { cleanTranslation, createTranslation } = globalThis.UD;
 
 test('baştaki fazladan çizgi temizlenir, kaynakta varsa da okunmaz', () => {
@@ -49,4 +49,10 @@ test('aynı cümle aynı konuda ikinci kez çevrilmez', async () => {
 test('çeviri boş dönerse hata verir, İngilizce metin geri verilmez', async () => {
   const { engine } = fake({ 'Hello.': '' });
   await assert.rejects(createTranslation(engine).run(['Hello.'], 'general'), /çevrilemedi/);
+});
+
+test('selam sadeleşir, gitar konusunda "oynamak" düzelir', async () => {
+  const { engine } = fake({ 'Hello everyone!': 'Herkese merhaba!', 'Play a X2.': 'Bir X2 oynayın.' });
+  const results = await createTranslation(engine).run(['Hey everyone!', 'Play a chord.'], 'guitar');
+  assert.deepEqual(results.map((result) => result.text), ['Herkese merhaba!', 'Bir akor çalın.']);
 });

@@ -1,4 +1,5 @@
 // Modelleri yüklü tutar, sayfadan gelen ses ve çeviri isteklerini işler.
+const documentId = crypto.randomUUID(); // İstemci, belgenin yenilenip yenilenmediğini bundan anlar.
 let enginePromise = null;
 let translatorPromise = null;
 
@@ -21,7 +22,7 @@ const getTranslator = () =>
 const handlers = {
   translate: async ({ texts }) => ({ texts: await (await getTranslator()).translate(texts) }),
 
-  load: async () => ({ backend: (await getEngine()).backend }),
+  load: async () => ({ backend: (await getEngine()).backend, documentId }),
 
   predict: async ({ text, voice }) => ({
     duration: await (await getEngine()).predictDuration(text, voice),

@@ -56,6 +56,7 @@ Ses deneme sayfasındaki çeviri bölümünde:
 - [ ] Altyazısız ders: anlaşılır mesaj
 - [ ] Model dosyaları eksik: kurulum yönergesi
 - [ ] Çeviri başlatılamıyor (`assets/bergamot` eksik): anlaşılır mesaj, İngilizce okunmuyor
+- [ ] Ses motoru takılırsa: konsolda `[UD] Ses motoru toparlanıyor`, ardından dublaj sürüyor veya mesajla kapanıp orijinal ses açılıyor
 - [ ] Türkçe ve İngilizce dışında altyazı: anlaşılır mesaj
 
 ## Tarayıcılar
