@@ -28,7 +28,7 @@
   UD.createDub = ({ video, segments: source, settings, translate, onStatus, onStop }) => {
     const segments = source.map((segment) => ({ ...segment, ready: false, buffer: null, tempo: 1, turkish: translate ? null : segment.text }));
     const player = UD.createPlayer();
-    const ducker = UD.createDucker(video);
+    const ducker = UD.createDucker(video, settings.level / 100);
     const abort = new AbortController();
 
     let stopped = false;
@@ -45,6 +45,7 @@
     let lastTime = -1;
     let seeked = false; // Son konum değişimi gerçek bir sarma mı?
     let flowingSince = 0; // Videonun kesintisiz aktığı süre için AudioContext anı.
+    let suspended = null; // Ses örneği çalarken { wasPlaying, interrupted, owe }.
 
     const fail = (error) => {
       console.error('[UD]', error);
@@ -197,10 +198,11 @@
       const advancing = !video.paused && !video.seeking && video.readyState >= 3;
 
       // Başlayan cümleyi yalnızca kullanıcının duraklatması bekletir; video takılırsa ses sürer.
-      player.setRunning(Boolean(hold) || !video.paused || video.ended);
+      player.setRunning(!suspended && (Boolean(hold) || !video.paused || video.ended));
       if (video.seeking) return;
       translateAhead();
       pump();
+      if (suspended) return;
 
       const now = player.now();
       if (!advancing) flowingSince = now;
@@ -257,7 +259,7 @@
       if (!video.isConnected) return stop();
       advance();
       const soon = pending && pending.when - player.now() < DUCK_LEAD;
-      ducker.update(Boolean(current || soon));
+      ducker.update(!suspended && Boolean(current || soon));
     };
 
     const silence = (reason) => {
@@ -298,6 +300,13 @@
     };
 
     const onPlay = () => {
+      if (suspended) {
+        const { interrupted } = suspended;
+        suspended = null;
+        hold = null; // Hazır olmayan cümle varsa yeniden bekletilir.
+        interrupted?.();
+        return tick();
+      }
       // Biz bekletirken video duruyor görünür: kullanıcının tıklaması "duraklat" demektir.
       if (!hold) return tick();
       hold = null;
@@ -313,7 +322,10 @@
       silence('dublaj kapandı');
       player.close();
       ducker.restore();
-      if (hold && video.isConnected) video.play().catch(() => {});
+      // Ses örneği sürüyorsa video şimdi değil, örnek bitince başlar.
+      if (suspended) {
+        if (hold || suspended.wasPlaying) suspended.owe?.();
+      } else if (hold && video.isConnected) video.play().catch(() => {});
       onStop(error);
     };
 
@@ -339,7 +351,25 @@
       setSettings: (next) => {
         const changed = UD.voiceId(next) !== UD.voiceId(settings);
         settings = next;
+        ducker.setLevel(next.level / 100);
         if (changed) regenerate();
+      },
+      /** Ses örneği için sesi ve videoyu durdurur; cümle kaldığı yerden sürer. */
+      suspend: ({ interrupted, owe } = {}) => {
+        if (stopped || suspended) return;
+        suspended = { wasPlaying: !video.paused, interrupted, owe };
+        cancelPending();
+        if (hold) hold.resumeAt = null;
+        player.setRunning(false);
+        video.pause();
+      },
+      resume: () => {
+        if (stopped || !suspended) return;
+        const { wasPlaying } = suspended;
+        suspended = null;
+        // Bekletmedeyse video, cümle hazır olunca kendiliğinden başlar.
+        if (!hold && wasPlaying) video.play().catch(() => {});
+        tick();
       },
       /** Terim sözlüğü değişince çalınmamış cümleler yeniden çevrilir. */
       retranslate: () => {

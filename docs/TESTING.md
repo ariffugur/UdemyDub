@@ -30,6 +30,16 @@ Ses deneme sayfasındaki çeviri bölümünde:
 - [ ] Popup'tan terim sözlüğü değişince sonraki cümleler yeni listeyle geliyor
 - [ ] Türkçe altyazılı derste `[UD] Çeviri` satırı yok
 
+## Ses örneği ve ses düzeyi (Faz 3)
+- [ ] Dinle: düğmede "Hazırlanıyor", ardından seçili ses duyuluyor
+- [ ] Ders çalarken Dinle: video ve dublaj duruyor, üst üste ses yok, örnek bitince kaldığı yerden sürüyor
+- [ ] Video duraklatılmışken Dinle: video kendiliğinden başlamıyor
+- [ ] Arka arkaya basınca önceki örnek susuyor
+- [ ] Örnek çalarken popup'ı kapat: örnek susuyor, ders sürüyor
+- [ ] Sürgü %0 ve %100: cümle sırasında hemen etkili; aralarda ses eski düzeyinde
+- [ ] Udemy'nin ses düğmesini değiştir: yeni düzey korunuyor
+- [ ] Popup'ı yeniden aç: sürgü değeri hatırlanmış
+
 ## Temel
 - [ ] Dublaj düğmesi görünüyor
 - [ ] Başlatınca video, ses hazır olana kadar bekliyor; ikisi birlikte başlıyor

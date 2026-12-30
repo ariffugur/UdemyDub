@@ -12,6 +12,7 @@
   let lecture = UD.lectureId();
 
   const findVideo = () => document.querySelector(UD.selectors.video);
+  const preview = UD.createPreviewGate({ findVideo, getDub: () => dub });
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const waitForCaption = async () => {
@@ -45,7 +46,7 @@
     const active = dub;
     dub = null;
     active?.stop();
-    if (pausedVideo?.isConnected) pausedVideo.play().catch(() => {});
+    preview.play(pausedVideo);
     pausedVideo = null;
     overlay.setActive(false);
     overlay.setStatus(message);
@@ -83,6 +84,7 @@
           if (dub) turnOff(error?.message);
         },
       });
+      preview.attach(dub);
     } catch (error) {
       if (cancelled()) return;
       console.error('[UD]', error);
@@ -97,12 +99,16 @@
 
   const loadSettings = async () => {
     const topic = currentTopic();
-    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'topic']));
+    settings = UD.normalizeSettings(await chrome.storage.local.get(['gender', 'number', 'topic', 'level']));
     dub?.setSettings(settings);
     if (currentTopic() !== topic) dub?.retranslate();
   };
   chrome.storage.onChanged.addListener(loadSettings);
   loadSettings();
+
+  chrome.runtime.onConnect.addListener((port) => {
+    if (port.name === 'ud-preview') preview.connect(port);
+  });
 
   // Udemy ders değişiminde sayfayı yenilemez.
   setInterval(() => {

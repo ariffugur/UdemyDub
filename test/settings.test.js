@@ -21,10 +21,20 @@ test('eskiden kaydedilmiş konuşma hızı yok sayılır', () => {
     gender: 'male',
     number: 2,
     topic: 'auto',
+    level: 15,
   });
 });
 
 test('konu seçimi saklanır, bilinmeyen değer otomatiğe döner', () => {
   assert.equal(normalizeSettings({ topic: 'guitar' }).topic, 'guitar');
   assert.equal(normalizeSettings({ topic: 'constructor' }).topic, 'auto');
+});
+
+test('orijinal ses düzeyi 0-100 arasında tam sayıdır, varsayılan 15', () => {
+  assert.equal(normalizeSettings().level, 15);
+  assert.equal(normalizeSettings({ level: 0 }).level, 0);
+  assert.equal(normalizeSettings({ level: 100 }).level, 100);
+  assert.equal(normalizeSettings({ level: 140 }).level, 100);
+  assert.equal(normalizeSettings({ level: -3 }).level, 0);
+  assert.equal(normalizeSettings({ level: 'x' }).level, 15);
 });

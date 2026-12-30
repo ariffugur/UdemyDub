@@ -11,6 +11,10 @@
       legend { font-weight: 600; margin-bottom: 4px; }
       .row { display: flex; gap: 14px; }
       select { font: inherit; width: 100%; padding: 4px; }
+      input[type='range'] { width: 100%; }
+      button { font: inherit; padding: 4px 16px; }
+      p { margin: 6px 0 0; }
+      p:empty { display: none; }
     </style>
   </head>
   <body>
@@ -34,6 +38,14 @@
         </div>
       </fieldset>
       <fieldset>
+        <button type="button" id="listen">Dinle</button>
+        <p id="listenStatus" role="status"></p>
+      </fieldset>
+      <fieldset>
+        <legend><label for="level">Orijinal ses düzeyi: <output id="levelText" for="level"></output></label></legend>
+        <input type="range" id="level" name="level" min="0" max="100" step="5" />
+      </fieldset>
+      <fieldset>
         <legend><label for="topic">Terim sözlüğü</label></legend>
         <select id="topic" name="topic">
           <option value="auto">Otomatik (kurs adından)</option>
@@ -44,6 +56,9 @@
       </fieldset>
     </form>
     <script src="../core/settings.js"></script>
+    <script src="../core/audio.js"></script>
+    <script src="../core/timeout.js"></script>
+    <script src="../content/tts-client.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

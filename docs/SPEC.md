@@ -114,7 +114,7 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - Üretim gerçek zamandan yavaşsa kullanıcı uyarılır ve üretim adımı bir kademe düşürülür.
 
 ### G5. Doğal ses
-- Motor: Supertonic 3, 44,1 kHz, dil `tr`, varsayılan 8 üretim adımı.
+- Motor: Supertonic 3, 44,1 kHz, dil `tr`, 8 üretim adımı. Adım için ayar yoktur; yavaş bilgisayarda düşürme Faz 4'tedir.
 - Cümleler bölünmeden, tek seferde üretilir.
 - Konuşma hızı ayarı yoktur. Temel tempo video hızıdır; cümle süreye sığsa bile uygulanır. Video 1x'in altındaysa ses 1x kalır.
 - Cümle sığmazsa tempoya en fazla **1,25 kat** eklenir.
@@ -128,12 +128,17 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 - İngilizce kalan terimlerin okunuş listesi vardır (ör. `API` > `ey pi ay`); yalnızca sesi etkiler.
 
 ### G6. Ses seçimi
-- Popup'ta önce **Kadın / Erkek**, sonra 1-5 arası ses seçilir. Her sesin "Dinle" düğmesi vardır (Faz 3).
+- Popup'ta önce **Kadın / Erkek**, sonra 1-5 arası ses seçilir. Popup'taki **Dinle** düğmesi seçili sesi kısa bir Türkçe örnekle okur.
+- Örnek hazırlanırken düğmede "Hazırlanıyor" yazar. Arka arkaya basınca önceki örnek susar.
+- Örnek çalarken açık sekmedeki video ve dublaj durur, bitince kaldığı yerden sürer. Zaten durmuş video başlatılmaz.
+- Popup kapanırsa örnek susar ve ders sürer. Kullanıcı videoyu başlatırsa örnek susar.
 - 10 sesin hepsi sunulur. Varsayılan Kadın 1'dir; son seçilen ses hatırlanır.
 - Ses değişince çalan cümle biter, sonrakiler yeni sesle üretilir.
 
 ### G7. Orijinal ses ve denetim
-- Orijinal ses yalnızca Türkçe cümle okunurken kısılır (varsayılan %15), aralarda yumuşakça eski düzeyine döner.
+- Orijinal ses yalnızca Türkçe cümle okunurken kısılır, aralarda yumuşakça eski düzeyine döner.
+- Düzey popup'taki %0-%100 sürgüsüyle seçilir (varsayılan %15) ve kullanıcının oynatıcıda seçtiği düzeye oranlanır. Değişiklik hemen uygulanır.
+- Kullanıcı oynatıcının ses düzeyini değiştirirse yeni düzey korunur.
 - Dublaj kapatılınca orijinal ses eski düzeyinde kalır.
 - Duraklatmada iki ses birlikte durur.
 - Eklentinin kendi bekletmesi, kullanıcının duraklatmasıyla karıştırılmaz.
@@ -146,7 +151,6 @@ Altyazı -> Cümle birleştirici -> Çevirmen -> Süre ölçümü -> Üretim -> 
 | Cinsiyet | Kadın |
 | Ses numarası | 1 |
 | Orijinal ses düzeyi | %15 |
-| Üretim adımı | 8 |
 | Terim sözlüğü | Otomatik (kurs adından) |
 
 ## İlk sürümün kabul ölçütleri

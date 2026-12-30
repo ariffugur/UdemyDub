@@ -51,7 +51,7 @@ async function setup(t, { natural = 3, translate } = {}) {
     close: () => {},
   });
   const ducker = { restored: false };
-  UD.createDucker = () => ({ update() {}, restore: () => (ducker.restored = true) });
+  UD.createDucker = () => ({ update() {}, setLevel() {}, restore: () => (ducker.restored = true) });
   UD.tts = {
     predict: async () => natural,
     synthesize: async (text, voice, tempo) => {
@@ -234,4 +234,67 @@ test('ses motoru toparlanamazsa video beklemez, orijinal ses açılır', async (
   assert.equal(video.paused, false);
   assert.equal(ducker.restored, true);
   assert.match(stops[0].message, /yanıt vermiyor/);
+});
+
+test('ses örneği için beklerken dublaj durur, cümle kaldığı yerden sürer', async (t) => {
+  const { video, clock, dub, run, started, cut } = await setup(t);
+  await run(2);
+  assert.equal(started().length, 1);
+  const at = clock.time;
+  dub.suspend({});
+  assert.equal(video.paused, true);
+  await run(5);
+  assert.equal(clock.time, at, 'ses saati durmalı');
+  assert.equal(cut().length, 0);
+  dub.resume();
+  assert.equal(video.paused, false);
+  await run(1);
+  assert.ok(clock.time > at);
+  assert.equal(cut().length, 0);
+});
+
+test('duraklatılmış videoda örnek bitince video başlamaz', async (t) => {
+  const { video, dub, run } = await setup(t);
+  await run(2);
+  video.pause();
+  video.fire('pause');
+  dub.suspend({});
+  await run(1);
+  dub.resume();
+  await run(1);
+  assert.equal(video.paused, true);
+});
+
+test('hazırlanırken örnek çalınırsa video örnek bitmeden başlamaz', async (t) => {
+  const { video, dub, run, started } = await setup(t);
+  dub.suspend({}); // Başlangıç bekletmesi sürüyor.
+  await run(3);
+  assert.equal(video.paused, true);
+  assert.equal(started().length, 0);
+  dub.resume();
+  await run(2);
+  assert.equal(video.paused, false);
+  assert.ok(started().length >= 1);
+});
+
+test('örnek sırasında kullanıcı videoyu başlatırsa dublaj sürer ve haber verir', async (t) => {
+  const { video, dub, run, started } = await setup(t);
+  await run(2);
+  let interrupted = 0;
+  dub.suspend({ interrupted: () => interrupted++ });
+  await video.play();
+  await run(3);
+  assert.equal(interrupted, 1);
+  assert.equal(video.paused, false);
+  assert.ok(started().length >= 2);
+});
+
+test('örnek sırasında dublaj kapanırsa videoyu başlatmayı bekleyene bırakır', async (t) => {
+  const { video, dub, run } = await setup(t);
+  await run(2);
+  let owed = 0;
+  dub.suspend({ owe: () => owed++ });
+  dub.stop();
+  assert.equal(video.paused, true);
+  assert.equal(owed, 1);
 });

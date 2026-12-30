@@ -50,7 +50,7 @@
     };
   };
 
-  /** Orijinal sesi yumuşakça kısar ve geri açar. */
+  /** Orijinal sesi yumuşakça kısar ve geri açar. `level`: kullanıcının düzeyine oran (0-1). */
   UD.createDucker = (video, level = 0.15) => {
     const ATTACK = 0.15;
     const RELEASE = 0.5;
@@ -59,6 +59,10 @@
     let written = video.volume;
     let last = performance.now();
 
+    // Değer bizim yazdığımız değilse düzeyi kullanıcı değiştirmiştir.
+    const readUser = () => {
+      if (Math.abs(video.volume - written) > 0.001) base = written = video.volume;
+    };
     const write = (volume) => {
       video.volume = volume;
       written = video.volume;
@@ -67,17 +71,19 @@
     return {
       update: (duck) => {
         const time = performance.now();
-        const step = ((time - last) / 1000) * (1 - level);
+        const elapsed = (time - last) / 1000;
         last = time;
-        // Değer bizim yazdığımız değilse düzeyi kullanıcı değiştirmiştir.
-        if (Math.abs(video.volume - written) > 0.001) base = video.volume;
-        factor = duck
-          ? Math.max(level, factor - step / ATTACK)
-          : Math.min(1, factor + step / RELEASE);
+        readUser();
+        const target = duck ? level : 1;
+        factor =
+          target < factor
+            ? Math.max(target, factor - elapsed / ATTACK)
+            : Math.min(target, factor + elapsed / RELEASE);
         if (Math.abs(base * factor - video.volume) > 0.001) write(base * factor);
       },
+      setLevel: (next) => (level = next),
       restore: () => {
-        if (Math.abs(video.volume - written) > 0.001) base = video.volume;
+        readUser();
         factor = 1;
         write(base);
       },

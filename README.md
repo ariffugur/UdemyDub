@@ -8,7 +8,7 @@ Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağl
 
 - Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı Türkçeye çevirir.
 - Her cümleyi önceden üretir. Ses hazır değilse video bekler; ses geriden gelmez, cümle atlanmaz.
-- 5 kadın ve 5 erkek sesi sunar. Türkçe cümle okunurken orijinal sesi kısar.
+- 5 kadın ve 5 erkek sesi sunar. Türkçe cümle okunurken orijinal sesi kısar; düzeyi ayarlanabilir.
 - Video hızını izler ve sesin perdesini bozmadan hızlandırır (en çok 1,9 kat).
 - Genel, gitar ve yazılım terim sözlükleri vardır. Komut, kod ve dosya adlarını çevirmez.
 - Ses motoru yanıt vermezse onu yeniden kurar; olmazsa dublajı kapatıp orijinal sesle sürdürür.
@@ -52,7 +52,7 @@ Kodu güncelledikten sonra eklentiyi, ardından Udemy sekmesini yenile.
 
 1. Udemy'de bir ders aç, Türkçe veya İngilizce altyazıyı etkinleştir.
 2. Oynatıcının üzerindeki **Dublaj** düğmesine bas. İlk açılışta model yüklenirken biraz bekler.
-3. Sesi ve terim sözlüğünü eklenti simgesinden seç.
+3. Eklenti simgesinden sesi seç ve **Dinle** ile dene; orijinal ses düzeyini ve terim sözlüğünü de buradan ayarla.
 
 Sesleri ve çeviriyi ayrıca denemek için eklentinin **Ayrıntılar > Uzantı seçenekleri** sayfasını aç.
 
