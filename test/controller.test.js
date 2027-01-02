@@ -26,12 +26,14 @@ class FakeVideo extends EventTarget {
   }
 }
 
-async function setup(t, { natural = 3, translate, count = 12 } = {}) {
+async function setup(t, { natural = 3, translate, count = 12, keepListeners = false } = {}) {
   t.mock.timers.enable({ apis: ['setInterval'] });
   t.mock.method(console, 'log', () => {});
   t.mock.method(console, 'warn', () => {});
   globalThis.window = new EventTarget();
   const video = new FakeVideo();
+  // `signal` yok sayılır: dinleyiciler kapanıştan sonra da kalır.
+  if (keepListeners) video.addEventListener = (type, handler) => EventTarget.prototype.addEventListener.call(video, type, handler);
   const sounds = [];
   const requests = [];
   const stops = [];
@@ -460,4 +462,12 @@ test('ses örneği sürerken süre işlemez', async (t) => {
   dub.suspend({});
   await run(90);
   assert.equal(players(), 1);
+});
+
+// Node 20 ve 22, aynı hedefteki sinyalli dinleyicilerden yalnızca sonuncusunu kaldırabiliyor.
+test('dinleyiciler kaldırılamasa da kapanan dublaj videoyu duraklatmaz', async (t) => {
+  const { video, dub } = await setup(t, { keepListeners: true });
+  assert.equal(video.paused, true, 'hazırlanırken video bekler');
+  dub.stop();
+  assert.equal(video.paused, false);
 });

@@ -440,8 +440,10 @@
       onStop(error);
     };
 
+    // Kapanıştan sonra gelen olay işlenmez: yalnızca `signal` ile kaldırmaya güvenilmez
+    // (Node 20 ve 22'de aynı hedefteki dinleyicilerin bir kısmı kalabiliyor).
     const listen = (target, type, handler) =>
-      target.addEventListener(type, handler, { signal: abort.signal });
+      target.addEventListener(type, (event) => !stopped && handler(event), { signal: abort.signal });
     listen(video, 'seeking', onSeeking);
     listen(video, 'seeked', () => seeked && onSeek());
     listen(video, 'ratechange', onRateChange);
