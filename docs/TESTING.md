@@ -1,6 +1,19 @@
 # Elle test listesi
 
-Otomatik testler (`npm test`) yalnızca `src/core/` mantığını kapsar.
+## Otomatik testlerin kapsamı
+
+`npm test` model indirmeden ve tarayıcı açmadan çalışır. GitHub Actions aynı testleri Node 20, 22, 24 ve 26'da çalıştırır.
+
+| Kapsanan | Nasıl |
+|---|---|
+| `src/core/` | Saf mantık doğrudan denenir |
+| `src/content/`: `controller.js`, `translator.js`, `tts-client.js`, `player.js`, `preview.js`, `overlay.js`, `exclusive.js` | Sahte video, saat, ses motoru ve tarayıcı nesneleriyle |
+
+Testi **olmayanlar**: `src/content/` içindeki `main.js`, `captions.js`, `selectors.js`; `src/tts/` (ses ve çeviri motorları), `src/popup/`, `src/background.js`, `pages/` ve `tools/setup.mjs`.
+
+Kapsanan dosyaların da her satırı denenmiş değildir. Güncel ölçüm için `node --test --experimental-test-coverage` (yalnızca testlerin yüklediği dosyaları listeler).
+
+Otomatik testler gerçek Udemy sayfasını, WebGPU'yu, ses kalitesini ve gerçek zamanlamayı denemez; bunlar aşağıdaki elle testlerdedir.
 
 ## Hazırlık
 - [ ] Chromium 138 veya üstü tarayıcı

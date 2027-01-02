@@ -6,6 +6,18 @@ Udemy derslerini doğal bir Türkçe sesle, videoyla eşzamanlı dinlemeni sağl
 
 ![Eklenti popup'ı, açık ve koyu tema](docs/popup.png)
 
+## In English
+
+Udemy Dublaj is a Chromium extension (Manifest V3) that reads the subtitles of a Udemy lecture aloud in Turkish, in sync with the video. English subtitles are translated on your device; Turkish ones are read as they are. Speech is generated locally with Supertonic 3 (5 female and 5 male voices). No paid service, API key or server is involved.
+
+- Needs a desktop browser based on Chromium 138 or newer, and a lecture with English or Turkish subtitles.
+- Tested on Brave only; Chrome and Edge have not been tested in detail.
+- The interface and most documentation are in Turkish.
+- Install: `npm install`, then `npm run setup` (downloads a few hundred MB of models), then load the folder as an unpacked extension.
+- Not affiliated with Udemy.
+
+The code is [MIT](LICENSE) licensed. The models have their own licenses, including use restrictions: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Ne yapar?
 
 - Türkçe altyazı varsa doğrudan okur, yoksa İngilizce altyazıyı Türkçeye çevirir.
@@ -66,6 +78,7 @@ Eklenti kurulumdan sonra bir sunucuya veri göndermez ve API anahtarı istemez. 
 
 `npm test` birim testlerini çalıştırır. Derleme adımı yoktur.
 
+- [Katkı rehberi](CONTRIBUTING.md)
 - [Gereksinimler](docs/SPEC.md)
 - [Elle test listesi](docs/TESTING.md)
 
@@ -73,4 +86,6 @@ Eklenti kurulumdan sonra bir sunucuya veri göndermez ve API anahtarı istemez. 
 
 - Supertonic 3: kod MIT, model OpenRAIL-M (kullanım kısıtları içerir)
 - ONNX Runtime Web: MIT
-- Bergamot çeviri motoru: MPL-2.0
+- Bergamot çeviri motoru ve İngilizce > Türkçe çeviri modeli: MPL-2.0
+
+Ayrıntılar: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Bu projenin kendi kodu [MIT](LICENSE) lisanslıdır; bu lisans indirilen modelleri kapsamaz.

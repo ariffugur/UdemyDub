@@ -1,0 +1,52 @@
+name: Hata bildirimi / Bug report
+description: Dublajda yanlış giden bir şeyi bildir / Report something that does not work
+labels: [bug]
+body:
+  - type: input
+    id: browser
+    attributes:
+      label: Tarayıcı ve sürüm / Browser and version
+      placeholder: Brave 1.x (Chromium 1xx), Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: subtitles
+    attributes:
+      label: Altyazı dili / Subtitle language
+      options:
+        - Türkçe / Turkish
+        - İngilizce / English
+        - Diğer veya altyazı yok / Other or none
+    validations:
+      required: true
+  - type: input
+    id: voice
+    attributes:
+      label: Seçili ses ve video hızı / Voice and playback speed
+      placeholder: F1, 1.25x
+  - type: textarea
+    id: steps
+    attributes:
+      label: Ne yaptım / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ne bekliyordum / Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Ne oldu / What happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Konsoldaki [UD] satırları / Console lines starting with [UD]
+      description: >-
+        F12 > Console. Altyazı adresi veya kişisel bilgi paylaşma.
+        Do not paste subtitle URLs or personal information.
+      render: text
